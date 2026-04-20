@@ -1,0 +1,1954 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Make Your Game Lab v2 · Visual Edition · Mr. Omar</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@400;600;800&family=DM+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+
+<script src="https://cdn.jsdelivr.net/pyodide/v0.26.2/full/pyodide.js"></script>
+
+<style>
+/* ═══════════════════════════════════════ */
+:root{
+  --bg:        #0d0a1f;
+  --bg-2:      #14112a;
+  --surface:   #1a1530;
+  --surface-2: #221c3d;
+  --line:      #2d2650;
+  --line-soft: #211b3a;
+  --text:      #efecf6;
+  --muted:     #9690b5;
+  --faint:     #5f5a80;
+  --pink:      #ff2e92;
+  --pink-dim:  #cc1c73;
+  --lime:      #96ff2e;
+  --lime-dim:  #77cc24;
+  --cyan:      #2ee9ff;
+  --amber:     #ffc02e;
+  --purple:    #b24eff;
+  --ff-display:'Unbounded', system-ui, sans-serif;
+  --ff-body:   'DM Sans', system-ui, sans-serif;
+  --ff-code:   'JetBrains Mono', monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{
+  background:var(--bg);color:var(--text);
+  font-family:var(--ff-body);line-height:1.6;
+  min-height:100vh;-webkit-font-smoothing:antialiased;
+  background-image:
+    radial-gradient(ellipse 60% 40% at 20% 0%,  rgba(255,46,146,0.10), transparent 60%),
+    radial-gradient(ellipse 50% 40% at 80% 10%, rgba(46,233,255,0.08), transparent 60%),
+    radial-gradient(ellipse 40% 30% at 50% 100%,rgba(150,255,46,0.06), transparent 60%);
+}
+
+/* ═══════ Loading ═══════ */
+#loading{
+  position:fixed;inset:0;z-index:10000;background:var(--bg);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:24px;
+  transition:opacity .4s;
+}
+#loading.hidden{opacity:0;pointer-events:none}
+.load-emoji{font-size:48px;animation:bounce 1.2s ease infinite}
+@keyframes bounce{
+  0%,100%{transform:translateY(0)}
+  50%{transform:translateY(-14px)}
+}
+#load-msg{font-family:var(--ff-code);font-size:13px;color:var(--pink);letter-spacing:.08em}
+
+/* ═══════ Hero ═══════ */
+.hero{
+  max-width:1150px;margin:0 auto;
+  padding:72px 36px 48px;
+  position:relative;
+}
+.hero-tag{
+  display:inline-flex;align-items:center;gap:10px;
+  background:rgba(255,46,146,0.1);
+  border:1px solid rgba(255,46,146,0.3);
+  padding:7px 14px;border-radius:100px;
+  font-family:var(--ff-code);font-size:11px;
+  color:var(--pink);letter-spacing:.08em;
+  margin-bottom:24px;
+}
+.hero-tag::before{
+  content:"";width:8px;height:8px;border-radius:50%;
+  background:var(--pink);
+  box-shadow:0 0 12px var(--pink);
+  animation:pulse 1.6s ease infinite;
+}
+@keyframes pulse{
+  0%,100%{opacity:1;transform:scale(1)}
+  50%{opacity:.4;transform:scale(.8)}
+}
+h1{
+  font-family:var(--ff-display);font-weight:800;
+  font-size:clamp(44px, 8vw, 92px);line-height:.95;letter-spacing:-0.03em;
+  margin-bottom:22px;
+}
+h1 .word{display:inline-block}
+h1 .stroke{
+  -webkit-text-stroke:2px var(--text);
+  color:transparent;
+}
+h1 .pink{color:var(--pink)}
+h1 .lime{color:var(--lime)}
+h1 .cyan{color:var(--cyan)}
+.hero-sub{
+  font-size:19px;color:var(--muted);max-width:620px;font-weight:400;
+}
+.hero-stats{
+  display:flex;gap:40px;flex-wrap:wrap;margin-top:32px;
+  padding-top:28px;border-top:1px solid var(--line-soft);
+}
+.hero-stat{display:flex;flex-direction:column;gap:2px}
+.hero-stat b{
+  font-family:var(--ff-display);font-size:28px;font-weight:800;
+  color:var(--text);line-height:1;
+}
+.hero-stat span{
+  font-family:var(--ff-code);font-size:10px;color:var(--faint);
+  letter-spacing:.15em;text-transform:uppercase;margin-top:4px;
+}
+
+/* ═══════ Nav ═══════ */
+.nav{
+  max-width:1150px;margin:0 auto;
+  padding:24px 36px;
+  display:grid;grid-template-columns:repeat(3,1fr);gap:12px;
+  border-top:1px solid var(--line-soft);
+  border-bottom:1px solid var(--line-soft);
+}
+.nav a{
+  display:block;padding:16px 18px;
+  background:var(--surface);border:1px solid var(--line);
+  border-radius:14px;text-decoration:none;color:var(--text);
+  transition:all .2s;position:relative;overflow:hidden;
+}
+.nav a::before{
+  content:"";position:absolute;top:0;left:0;width:3px;height:100%;
+  background:var(--pink);transform:scaleY(0);transform-origin:top;
+  transition:transform .2s;
+}
+.nav a:hover{transform:translateY(-2px);border-color:var(--pink)}
+.nav a:hover::before{transform:scaleY(1)}
+.nav-num{
+  font-family:var(--ff-code);font-size:11px;
+  color:var(--pink);letter-spacing:.1em;
+}
+.nav-title{
+  font-family:var(--ff-display);font-weight:600;font-size:15px;
+  margin-top:4px;letter-spacing:-0.01em;
+}
+.nav-desc{font-size:12px;color:var(--muted);margin-top:3px}
+
+/* ═══════ API Reference ═══════ */
+.api-ref{
+  max-width:1150px;margin:0 auto;
+  padding:28px 36px;
+  border-bottom:1px solid var(--line-soft);
+}
+.api-ref summary{
+  cursor:pointer;
+  font-family:var(--ff-display);font-weight:600;font-size:16px;
+  color:var(--text);padding:10px 0;
+  list-style:none;
+  display:flex;align-items:center;gap:10px;
+}
+.api-ref summary::-webkit-details-marker{display:none}
+.api-ref summary::before{
+  content:"▶";color:var(--cyan);font-size:11px;transition:transform .2s;
+}
+.api-ref[open] summary::before{transform:rotate(90deg)}
+.api-ref summary span{
+  font-family:var(--ff-code);font-size:11px;color:var(--faint);
+  margin-left:auto;text-transform:uppercase;letter-spacing:.1em;
+}
+.api-grid{
+  display:grid;grid-template-columns:repeat(auto-fit, minmax(280px, 1fr));gap:16px;
+  margin-top:16px;
+}
+.api-card{
+  background:var(--bg-2);border:1px solid var(--line);border-radius:10px;
+  padding:16px 18px;
+}
+.api-card h4{
+  font-family:var(--ff-code);font-size:11px;color:var(--lime);
+  letter-spacing:.1em;text-transform:uppercase;margin-bottom:10px;
+}
+.api-card code{
+  display:block;font-family:var(--ff-code);font-size:12.5px;
+  color:var(--text);line-height:1.9;
+}
+.api-card code .c{color:var(--cyan)}
+.api-card code .s{color:var(--amber)}
+.api-card code .x{color:var(--faint)}
+
+/* ═══════ Chapter ═══════ */
+section.chapter{
+  max-width:1150px;margin:0 auto;
+  padding:64px 36px 52px;
+  border-bottom:1px solid var(--line-soft);
+  scroll-margin-top:16px;
+}
+.ch-head{
+  display:flex;align-items:baseline;gap:20px;flex-wrap:wrap;
+  margin-bottom:14px;padding-bottom:16px;
+  border-bottom:1px dashed var(--line);
+}
+.ch-num{
+  font-family:var(--ff-display);font-weight:800;font-size:56px;
+  color:transparent;-webkit-text-stroke:1.5px var(--pink);
+  line-height:1;letter-spacing:-0.02em;
+}
+.ch-title{
+  font-family:var(--ff-display);font-weight:600;font-size:clamp(24px,4vw,38px);
+  letter-spacing:-0.02em;
+}
+.ch-tag{
+  font-family:var(--ff-code);font-size:11px;color:var(--cyan);
+  margin-left:auto;padding:5px 12px;
+  border:1px solid rgba(46,233,255,0.3);border-radius:100px;
+  background:rgba(46,233,255,0.05);
+  letter-spacing:.06em;
+}
+
+/* ═══ Learn ═══ */
+.learn{
+  padding:24px 28px;margin:22px 0 16px;
+  background:rgba(46,233,255,0.04);
+  border-left:3px solid var(--cyan);
+  border-radius:0 10px 10px 0;
+}
+.learn h3{
+  font-family:var(--ff-code);font-size:11px;color:var(--cyan);
+  letter-spacing:.2em;margin-bottom:12px;text-transform:uppercase;
+}
+.learn p{margin-bottom:10px;color:#d5d2e5}
+.learn p:last-child{margin-bottom:0}
+.learn code{
+  font-family:var(--ff-code);font-size:.88em;
+  background:rgba(46,233,255,0.1);color:var(--lime);
+  padding:2px 6px;border-radius:4px;
+}
+.learn ul,.learn ol{margin:6px 0 10px 20px;color:#d5d2e5}
+.learn li{margin-bottom:6px}
+.learn .tip{
+  margin-top:14px;padding:14px 16px;
+  background:rgba(255,192,46,0.08);
+  border:1px dashed rgba(255,192,46,0.35);
+  border-radius:8px;
+  font-size:14px;color:var(--amber);
+}
+.learn .tip b{color:var(--text)}
+
+/* ═══ Challenge ═══ */
+.challenge{
+  padding:24px 28px;margin:28px 0 16px;
+  background:rgba(255,46,146,0.04);
+  border-left:3px solid var(--pink);
+  border-radius:0 10px 10px 0;
+}
+.challenge h3{
+  font-family:var(--ff-code);font-size:11px;color:var(--pink);
+  letter-spacing:.2em;margin-bottom:10px;text-transform:uppercase;
+}
+.challenge h4{
+  font-family:var(--ff-display);font-weight:600;font-size:22px;
+  margin-bottom:12px;letter-spacing:-0.01em;
+}
+.challenge p{color:#d5d2e5;margin-bottom:8px}
+.challenge ul,.challenge ol{margin:8px 0 0 20px;color:#d5d2e5}
+.challenge li{margin-bottom:6px}
+.challenge .bonus{
+  margin-top:14px;padding:14px 16px;
+  background:rgba(150,255,46,0.06);
+  border:1px dashed rgba(150,255,46,0.3);
+  border-radius:8px;
+  font-size:14px;color:var(--lime);
+}
+.challenge .bonus b{color:var(--text)}
+
+/* ═══════ Cell (split: code + canvas) ═══════ */
+.cell{
+  background:var(--bg-2);border:1px solid var(--line);
+  border-radius:12px;overflow:hidden;
+  margin:16px 0 32px;
+}
+.cell-head{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:12px 18px;
+  background:var(--surface);border-bottom:1px solid var(--line);
+}
+.cell-label{
+  display:flex;align-items:center;gap:10px;
+  font-family:var(--ff-code);font-size:11px;
+  color:var(--muted);letter-spacing:.1em;text-transform:uppercase;
+}
+.dot{
+  width:8px;height:8px;border-radius:50%;flex-shrink:0;
+  background:var(--cyan);box-shadow:0 0 10px var(--cyan);
+}
+.cell.challenge-cell .dot{background:var(--pink);box-shadow:0 0 10px var(--pink)}
+.cell.sandbox .dot{background:var(--amber);box-shadow:0 0 10px var(--amber)}
+.cell-controls{display:flex;gap:8px}
+.cell-btn{
+  font-family:var(--ff-code);font-size:11px;font-weight:600;
+  background:transparent;color:var(--muted);
+  border:1px solid var(--line);padding:6px 12px;border-radius:6px;
+  cursor:pointer;letter-spacing:.06em;text-transform:uppercase;
+  transition:all .15s;
+}
+.cell-btn:hover{color:var(--text);border-color:var(--text)}
+.cell-btn.stop{color:var(--amber);border-color:var(--amber)}
+.cell-btn.stop:hover{background:var(--amber);color:var(--bg)}
+.cell-btn.run{color:var(--lime);border-color:var(--lime)}
+.cell-btn.run:hover{background:var(--lime);color:var(--bg)}
+.cell-btn.run.running{opacity:.5;cursor:wait}
+.cell-btn:disabled{opacity:.4;cursor:not-allowed}
+
+.cell-body{
+  display:grid;grid-template-columns:1.1fr 1fr;min-height:360px;
+}
+@media (max-width:900px){.cell-body{grid-template-columns:1fr}}
+
+.code-editor{
+  background:transparent;color:var(--text);
+  border:0;outline:0;resize:none;
+  font-family:var(--ff-code);font-size:13px;line-height:1.7;
+  padding:18px 20px;tab-size:4;
+  white-space:pre;overflow:auto;
+  min-height:340px;width:100%;
+  border-right:1px solid var(--line);
+}
+@media (max-width:900px){
+  .code-editor{border-right:none;border-bottom:1px solid var(--line);min-height:260px}
+}
+
+.canvas-wrap{
+  background:#050410;
+  position:relative;
+  display:flex;align-items:center;justify-content:center;
+  padding:16px;
+}
+canvas.game-canvas{
+  background:#000;
+  max-width:100%;height:auto;
+  border-radius:6px;
+  box-shadow:0 0 30px rgba(255,46,146,0.15);
+  display:block;
+}
+.canvas-placeholder{
+  position:absolute;inset:0;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;
+  background:rgba(5,4,16,0.85);backdrop-filter:blur(4px);
+  pointer-events:none;transition:opacity .3s;
+  font-family:var(--ff-code);font-size:12px;color:var(--faint);
+  letter-spacing:.1em;text-transform:uppercase;
+}
+.canvas-placeholder.hidden{opacity:0}
+.canvas-placeholder .big{
+  font-size:32px;color:var(--lime);
+  text-shadow:0 0 20px rgba(150,255,46,0.4);
+  animation:pulse2 1.8s ease infinite;
+}
+@keyframes pulse2{
+  0%,100%{opacity:1}
+  50%{opacity:.5}
+}
+
+.cell-console{
+  padding:10px 16px;background:#050410;
+  border-top:1px solid var(--line);
+  font-family:var(--ff-code);font-size:12px;
+  max-height:140px;overflow:auto;display:none;
+}
+.cell-console.visible{display:block}
+.cell-console pre{color:#b8ffda;white-space:pre-wrap}
+.cell-console .err{color:#ff5577}
+
+/* ═══════ Footer ═══════ */
+footer{
+  max-width:1150px;margin:0 auto;
+  padding:56px 36px 72px;text-align:center;
+  font-family:var(--ff-code);font-size:11px;
+  color:var(--faint);letter-spacing:.08em;line-height:2.2;
+}
+footer b{color:var(--muted);font-weight:500}
+footer a{color:var(--pink);text-decoration:none}
+footer a:hover{text-decoration:underline}
+
+/* ═══════ Mobile ═══════ */
+@media(max-width:720px){
+  .hero{padding:48px 22px 32px}
+  .nav{grid-template-columns:1fr;padding:20px 22px}
+  section.chapter{padding:48px 22px 36px}
+  .ch-tag{margin-left:0}
+  .ch-num{font-size:40px}
+  .hero-stats{gap:24px}
+  .api-ref{padding:24px 22px}
+}
+</style>
+</head>
+
+<body>
+
+<!-- ═══ LOADING ═══ -->
+<div id="loading">
+  <div class="load-emoji">🎮</div>
+  <div id="load-msg">BOOTING PYTHON GAME ENGINE...</div>
+</div>
+
+
+<!-- ═══ HERO ═══ -->
+<header class="hero">
+  <div class="hero-tag">LIVE · VISUAL · YOURS TO BREAK</div>
+  <h1>
+    <span class="word pink">MAKE</span>
+    <span class="word stroke">YOUR</span>
+    <span class="word lime">GAME</span>
+    <br>
+    <span class="word cyan">LAB</span> <span class="word" style="font-style:italic;font-weight:400;color:var(--muted)">v2</span>
+  </h1>
+  <p class="hero-sub">Draw shapes, move them, control them with your keyboard, and build real games — all in Python, all running right here in your browser.</p>
+  <div class="hero-stats">
+    <div class="hero-stat"><b>6</b><span>Stations</span></div>
+    <div class="hero-stat"><b>9</b><span>Live Canvases</span></div>
+    <div class="hero-stat"><b>∞</b><span>Remixes</span></div>
+    <div class="hero-stat"><b>0</b><span>Installs</span></div>
+  </div>
+</header>
+
+
+<!-- ═══ NAV ═══ -->
+<nav class="nav">
+  <a href="#s1"><div class="nav-num">§ 01</div><div class="nav-title">🎨 Pixel Playground</div><div class="nav-desc">Shapes, colors, positions</div></a>
+  <a href="#s2"><div class="nav-num">§ 02</div><div class="nav-title">🌈 Make It Move</div><div class="nav-desc">Your first animation</div></a>
+  <a href="#s3"><div class="nav-num">§ 03</div><div class="nav-title">🏀 Bouncing World</div><div class="nav-desc">Gravity &amp; physics</div></a>
+  <a href="#s4"><div class="nav-num">§ 04</div><div class="nav-title">🕹️ Your Hero</div><div class="nav-desc">Keyboard controls</div></a>
+  <a href="#s5"><div class="nav-num">§ 05</div><div class="nav-title">⭐ Star Catcher</div><div class="nav-desc">Full mini-game</div></a>
+  <a href="#s6"><div class="nav-num">§ 06</div><div class="nav-title">🚀 Game Jam</div><div class="nav-desc">Templates &amp; blank canvas</div></a>
+</nav>
+
+
+<!-- ═══ API REFERENCE ═══ -->
+<details class="api-ref" open>
+  <summary>📖 Canvas API — Your Toolbox <span>Keep this open while you code</span></summary>
+  <div class="api-grid">
+    <div class="api-card">
+      <h4>Setup</h4>
+<code><span class="c">canvas</span>(<span class="s">width</span>, <span class="s">height</span>)
+<span class="c">background</span>(<span class="s">color</span>)
+<span class="x"># e.g. background("skyblue")</span></code>
+    </div>
+    <div class="api-card">
+      <h4>Shapes</h4>
+<code><span class="c">circle</span>(<span class="s">x</span>, <span class="s">y</span>, <span class="s">radius</span>, <span class="s">color</span>)
+<span class="c">rect</span>(<span class="s">x</span>, <span class="s">y</span>, <span class="s">w</span>, <span class="s">h</span>, <span class="s">color</span>)
+<span class="c">line</span>(<span class="s">x1</span>, <span class="s">y1</span>, <span class="s">x2</span>, <span class="s">y2</span>, <span class="s">color</span>)
+<span class="c">triangle</span>(<span class="s">x1</span>,<span class="s">y1</span>,<span class="s">x2</span>,<span class="s">y2</span>,<span class="s">x3</span>,<span class="s">y3</span>,<span class="s">color</span>)</code>
+    </div>
+    <div class="api-card">
+      <h4>Text &amp; Emoji</h4>
+<code><span class="c">text</span>(<span class="s">"Hello"</span>, <span class="s">x</span>, <span class="s">y</span>, <span class="s">color</span>, <span class="s">size</span>)
+<span class="c">emoji</span>(<span class="s">"🚀"</span>, <span class="s">x</span>, <span class="s">y</span>, <span class="s">size</span>)</code>
+    </div>
+    <div class="api-card">
+      <h4>Animation</h4>
+<code><span class="c">run</span>(<span class="s">draw_function</span>)
+<span class="x"># calls your function 60×/sec</span>
+<span class="x"># give it "frame" as a parameter</span></code>
+    </div>
+    <div class="api-card">
+      <h4>Keyboard</h4>
+<code><span class="c">is_pressed</span>(<span class="s">"left"</span>)
+<span class="c">is_pressed</span>(<span class="s">"right"</span>)
+<span class="c">is_pressed</span>(<span class="s">"up"</span>)
+<span class="c">is_pressed</span>(<span class="s">"down"</span>)
+<span class="c">is_pressed</span>(<span class="s">"space"</span>)</code>
+    </div>
+    <div class="api-card">
+      <h4>Helpers</h4>
+<code><span class="c">distance</span>(<span class="s">x1</span>, <span class="s">y1</span>, <span class="s">x2</span>, <span class="s">y2</span>)
+<span class="c">random_color</span>()
+<span class="c">random</span>.<span class="c">randint</span>(<span class="s">a</span>, <span class="s">b</span>)</code>
+    </div>
+  </div>
+</details>
+
+
+<!-- ══════════════════════════════════════════════════════════ -->
+<!-- §1 — PIXEL PLAYGROUND                                       -->
+<!-- ══════════════════════════════════════════════════════════ -->
+<section class="chapter" id="s1">
+  <div class="ch-head">
+    <div class="ch-num">01</div>
+    <div class="ch-title">🎨 Pixel Playground</div>
+    <div class="ch-tag">shapes · colors · positions</div>
+  </div>
+
+  <div class="learn">
+    <h3>Learn</h3>
+    <p>Everything on the canvas has a <b>position</b>: an <code>(x, y)</code> pair. The top-left corner is <code>(0, 0)</code>. X grows right, Y grows <i>down</i>.</p>
+    <ul>
+      <li><code>canvas(500, 400)</code> — make a canvas 500 wide, 400 tall</li>
+      <li><code>background("skyblue")</code> — paint the whole canvas one color</li>
+      <li><code>circle(x, y, radius, color)</code> — draws a circle centered at (x, y)</li>
+      <li><code>rect(x, y, width, height, color)</code> — top-left corner at (x, y)</li>
+      <li><code>emoji("😎", x, y, size)</code> — any emoji works as a sprite!</li>
+    </ul>
+    <p>Colors can be names (<code>"red"</code>, <code>"hotpink"</code>, <code>"gold"</code>) or hex codes (<code>"#ff00aa"</code>).</p>
+    <div class="tip"><b>Order matters:</b> what you draw last shows on top. Draw the background first, then things in front.</div>
+  </div>
+
+  <div class="cell">
+    <div class="cell-head">
+      <span class="cell-label"><span class="dot"></span>EXAMPLE · Draw a Scene</span>
+      <div class="cell-controls">
+        <button class="cell-btn" data-action="reset">Reset</button>
+        <button class="cell-btn run" data-action="run">▶ Run</button>
+      </div>
+    </div>
+    <div class="cell-body">
+<textarea class="code-editor" spellcheck="false"># A simple sunny day scene
+canvas(500, 400)
+background("skyblue")
+
+# Sun
+circle(80, 80, 40, "gold")
+
+# Mountains
+triangle(0, 300, 180, 120, 320, 300, "darkslategray")
+triangle(180, 300, 340, 160, 500, 300, "slategray")
+
+# Ground
+rect(0, 300, 500, 100, "forestgreen")
+
+# Tree trunk and leaves
+rect(380, 220, 20, 80, "saddlebrown")
+circle(390, 210, 35, "green")
+
+# A character!
+emoji("🐶", 100, 270, 50)
+
+# Title
+text("My World", 180, 370, "white", 28)
+</textarea>
+      <div class="canvas-wrap">
+        <canvas class="game-canvas" width="500" height="400"></canvas>
+        <div class="canvas-placeholder"><div class="big">▶</div>CLICK RUN TO DRAW</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="challenge">
+    <h3>Your Turn</h3>
+    <h4>🌙 Flip Day to Night</h4>
+    <p>Take the example above and <b>transform it into a nighttime scene</b>. Don't start from scratch — copy the example into the cell below and make these changes:</p>
+    <ol>
+      <li>Change the background to a dark night color (navy, midnightblue, or a dark hex like <code>"#0a0a2a"</code>)</li>
+      <li>Replace the sun with a <b>moon</b> (white or silver circle)</li>
+      <li>Add <b>at least 5 stars</b> — small white circles scattered across the sky</li>
+      <li>Change the character emoji to a nighttime one (🦉, 🦇, 👻, 🐺…)</li>
+      <li>Change the title to match your night theme</li>
+    </ol>
+    <div class="bonus"><b>Bonus:</b> Add glowing windows to the mountains (tiny yellow rects), or a shooting star (use <code>line()</code> with a bright color).</div>
+  </div>
+
+  <div class="cell challenge-cell">
+    <div class="cell-head">
+      <span class="cell-label"><span class="dot"></span>Your Code · Night Scene</span>
+      <div class="cell-controls">
+        <button class="cell-btn" data-action="reset">Reset</button>
+        <button class="cell-btn run" data-action="run">▶ Run</button>
+      </div>
+    </div>
+    <div class="cell-body">
+<textarea class="code-editor" spellcheck="false"># TODO — Remix the example into a night scene!
+canvas(500, 400)
+background("skyblue")   # ← change this!
+
+# Sun (make it a moon)
+circle(80, 80, 40, "gold")
+
+# Add your stars here:
+# circle(?, ?, 3, "white")
+# circle(?, ?, 2, "white")
+# ...
+
+# Mountains
+triangle(0, 300, 180, 120, 320, 300, "darkslategray")
+triangle(180, 300, 340, 160, 500, 300, "slategray")
+
+# Ground
+rect(0, 300, 500, 100, "forestgreen")
+
+# Tree
+rect(380, 220, 20, 80, "saddlebrown")
+circle(390, 210, 35, "green")
+
+# Character (change the emoji!)
+emoji("🐶", 100, 270, 50)
+
+# Title
+text("My World", 180, 370, "white", 28)
+</textarea>
+      <div class="canvas-wrap">
+        <canvas class="game-canvas" width="500" height="400"></canvas>
+        <div class="canvas-placeholder"><div class="big">▶</div>CLICK RUN TO DRAW</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+<!-- ══════════════════════════════════════════════════════════ -->
+<!-- §2 — MAKE IT MOVE                                           -->
+<!-- ══════════════════════════════════════════════════════════ -->
+<section class="chapter" id="s2">
+  <div class="ch-head">
+    <div class="ch-num">02</div>
+    <div class="ch-title">🌈 Make It Move</div>
+    <div class="ch-tag">animation loop · variables</div>
+  </div>
+
+  <div class="learn">
+    <h3>Learn</h3>
+    <p>Animation is just drawing <b>slightly different things, very fast</b>. That's it! Your job: write a <code>draw</code> function that draws one frame. Python calls it 60 times every second.</p>
+<pre style="background:rgba(46,233,255,0.08);padding:12px 16px;border-radius:8px;font-family:var(--ff-code);font-size:12.5px;line-height:1.7;margin:8px 0;color:#d5d2e5;white-space:pre-wrap">def draw(frame):
+    background("black")
+    circle(x, y, 20, "red")
+
+run(draw)      # start the loop</pre>
+    <p>To make things move, change a variable each frame. Use <code>global</code> inside <code>draw()</code> to tell Python you want to modify a variable from outside the function.</p>
+    <div class="tip"><b>Key idea:</b> Always call <code>background()</code> first in <code>draw()</code> — otherwise you'll see a trail of every previous frame (which can actually look cool! We'll use that in §3).</div>
+  </div>
+
+  <div class="cell">
+    <div class="cell-head">
+      <span class="cell-label"><span class="dot"></span>EXAMPLE · Moving Ball</span>
+      <div class="cell-controls">
+        <button class="cell-btn stop" data-action="stop">■ Stop</button>
+        <button class="cell-btn" data-action="reset">Reset</button>
+        <button class="cell-btn run" data-action="run">▶ Run</button>
+      </div>
+    </div>
+    <div class="cell-body">
+<textarea class="code-editor" spellcheck="false">canvas(500, 400)
+
+# Starting position and speed
+ball_x = 50
+ball_y = 200
+speed = 3
+
+def draw(frame):
+    global ball_x
+    
+    background("midnightblue")
+    
+    # Move the ball to the right
+    ball_x = ball_x + speed
+    
+    # When it leaves the screen, wrap it around
+    if ball_x > 520:
+        ball_x = -20
+    
+    # Draw it
+    circle(ball_x, ball_y, 20, "gold")
+    
+    # Some decoration
+    text("FRAME " + str(frame), 10, 30, "white", 16)
+
+run(draw)
+</textarea>
+      <div class="canvas-wrap">
+        <canvas class="game-canvas" width="500" height="400"></canvas>
+        <div class="canvas-placeholder"><div class="big">▶</div>CLICK RUN TO ANIMATE</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="challenge">
+    <h3>Your Turn</h3>
+    <h4>🏓 Bounce Off the Walls</h4>
+    <p>Right now the ball moves in one direction and wraps around. Make it <b>bounce</b> off the walls like a pong ball:</p>
+    <ol>
+      <li>Add a <b>vertical speed</b> (<code>speed_y</code>) so the ball also moves up and down</li>
+      <li>When the ball hits the <b>left or right wall</b>, flip <code>speed_x</code> (make it negative). Hint: <code>speed_x = -speed_x</code></li>
+      <li>When the ball hits the <b>top or bottom wall</b>, flip <code>speed_y</code></li>
+      <li>Remove the wrap-around logic</li>
+    </ol>
+    <div class="bonus"><b>Bonus:</b> Make the ball change to a <code>random_color()</code> every time it bounces. Or swap the circle for an emoji that spins (use the <code>frame</code> variable to rotate).</div>
+  </div>
+
+  <div class="cell challenge-cell">
+    <div class="cell-head">
+      <span class="cell-label"><span class="dot"></span>Your Code · Bouncing Ball</span>
+      <div class="cell-controls">
+        <button class="cell-btn stop" data-action="stop">■ Stop</button>
+        <button class="cell-btn" data-action="reset">Reset</button>
+        <button class="cell-btn run" data-action="run">▶ Run</button>
+      </div>
+    </div>
+    <div class="cell-body">
+<textarea class="code-editor" spellcheck="false">canvas(500, 400)
+
+ball_x = 250
+ball_y = 200
+speed_x = 4
+speed_y = 3       # ← vertical speed
+
+def draw(frame):
+    global ball_x, ball_y, speed_x, speed_y
+    
+    background("black")
+    
+    # Move the ball
+    ball_x = ball_x + speed_x
+    ball_y = ball_y + speed_y
+    
+    # TODO 1 — Bounce off left and right walls
+    # if ball_x > 500 - 20 or ball_x < 20:
+    #     speed_x = -speed_x
+    
+    # TODO 2 — Bounce off top and bottom walls
+    # (similar idea, but with ball_y)
+    
+    
+    # Draw
+    circle(ball_x, ball_y, 20, "hotpink")
+
+run(draw)
+</textarea>
+      <div class="canvas-wrap">
+        <canvas class="game-canvas" width="500" height="400"></canvas>
+        <div class="canvas-placeholder"><div class="big">▶</div>CLICK RUN TO ANIMATE</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+<!-- ══════════════════════════════════════════════════════════ -->
+<!-- §3 — BOUNCING WORLD                                         -->
+<!-- ══════════════════════════════════════════════════════════ -->
+<section class="chapter" id="s3">
+  <div class="ch-head">
+    <div class="ch-num">03</div>
+    <div class="ch-title">🏀 Bouncing World</div>
+    <div class="ch-tag">gravity · physics · lists</div>
+  </div>
+
+  <div class="learn">
+    <h3>Learn</h3>
+    <p>Real physics is surprisingly simple. Every frame: <b>velocity</b> (speed) adds to position, and <b>gravity</b> adds to velocity.</p>
+    <ul>
+      <li><code>vy += gravity</code> — gravity pulls the ball down a little more each frame</li>
+      <li><code>y += vy</code> — velocity moves the ball</li>
+      <li>When ball hits floor: <code>vy = -vy * bounciness</code> — flip and dampen</li>
+    </ul>
+    <p>Small numbers matter! Gravity of <code>0.3</code> feels realistic. Gravity of <code>2</code> feels like Jupiter. Experiment!</p>
+    <div class="tip"><b>Trails:</b> Instead of <code>background("black")</code>, use a semi-transparent color like <code>background("rgba(0,0,0,0.1)")</code> — old frames slowly fade, leaving cool motion trails.</div>
+  </div>
+
+  <div class="cell">
+    <div class="cell-head">
+      <span class="cell-label"><span class="dot"></span>EXAMPLE · Ball with Gravity</span>
+      <div class="cell-controls">
+        <button class="cell-btn stop" data-action="stop">■ Stop</button>
+        <button class="cell-btn" data-action="reset">Reset</button>
+        <button class="cell-btn run" data-action="run">▶ Run</button>
+      </div>
+    </div>
+    <div class="cell-body">
+<textarea class="code-editor" spellcheck="false">canvas(500, 400)
+
+# Starting state
+ball_x = 100
+ball_y = 50
+vx = 4
+vy = 0
+
+# Physics tuning — try changing these!
+gravity = 0.3
+bounciness = 0.85
+friction = 0.99
+
+def draw(frame):
+    global ball_x, ball_y, vx, vy
+    
+    background("rgba(10, 5, 30, 0.15)")   # semi-transparent = trail!
+    
+    # Apply gravity to vertical velocity
+    vy = vy + gravity
+    
+    # Apply velocity to position
+    ball_x = ball_x + vx
+    ball_y = ball_y + vy
+    
+    # Bounce off floor
+    if ball_y > 400 - 15:
+        ball_y = 400 - 15
+        vy = -vy * bounciness
+        vx = vx * friction
+    
+    # Bounce off walls
+    if ball_x > 500 - 15 or ball_x < 15:
+        vx = -vx * bounciness
+    
+    # Draw
+    circle(ball_x, ball_y, 15, "gold")
+
+run(draw)
+</textarea>
+      <div class="canvas-wrap">
+        <canvas class="game-canvas" width="500" height="400"></canvas>
+        <div class="canvas-placeholder"><div class="big">▶</div>CLICK RUN TO LAUNCH</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="challenge">
+    <h3>Your Turn</h3>
+    <h4>🌌 Particle Explosion</h4>
+    <p>Instead of <b>one</b> ball, make <b>many</b> balls all at once — like fireworks or confetti! Python <b>lists</b> let you store data for many objects.</p>
+    <p>Each "particle" needs its own x, y, vx, vy, and color. Store each one as a dictionary, and keep them all in a list:</p>
+    <ol>
+      <li>Run the code to see the starter — 15 particles all shooting from the center</li>
+      <li><b>TODO 1:</b> Give each particle a different <b>random color</b> (use <code>random_color()</code>)</li>
+      <li><b>TODO 2:</b> Change the draw shape — make them <code>emoji("✨", ...)</code> instead of circles. Or <code>emoji("🌟", ...)</code> or <code>emoji("💥", ...)</code></li>
+      <li><b>TODO 3:</b> Make the explosion respawn when all particles fall off-screen. Count how many are still on-screen and reset when it hits 0.</li>
+    </ol>
+    <div class="bonus"><b>Bonus:</b> Make each particle shrink over time (add a <code>size</code> key that decreases each frame). Or have two explosions from different spots!</div>
+  </div>
+
+  <div class="cell challenge-cell">
+    <div class="cell-head">
+      <span class="cell-label"><span class="dot"></span>Your Code · Explosion</span>
+      <div class="cell-controls">
+        <button class="cell-btn stop" data-action="stop">■ Stop</button>
+        <button class="cell-btn" data-action="reset">Reset</button>
+        <button class="cell-btn run" data-action="run">▶ Run</button>
+      </div>
+    </div>
+    <div class="cell-body">
+<textarea class="code-editor" spellcheck="false">import random as r
+
+canvas(500, 400)
+
+gravity = 0.25
+
+# Create 15 particles, all starting from center
+particles = []
+for i in range(15):
+    p = {
+        "x": 250,
+        "y": 200,
+        "vx": r.uniform(-6, 6),
+        "vy": r.uniform(-10, -2),
+        "color": "gold",          # TODO 1 — try random_color()
+    }
+    particles.append(p)
+
+def draw(frame):
+    background("rgba(0, 0, 20, 0.2)")
+    
+    for p in particles:
+        # Physics
+        p["vy"] += gravity
+        p["x"] += p["vx"]
+        p["y"] += p["vy"]
+        
+        # TODO 2 — Change this to an emoji!
+        circle(p["x"], p["y"], 6, p["color"])
+    
+    # TODO 3 — Reset the explosion when all particles fell off-screen
+    # Hint: count how many have p["y"] < 420, respawn if zero
+
+run(draw)
+</textarea>
+      <div class="canvas-wrap">
+        <canvas class="game-canvas" width="500" height="400"></canvas>
+        <div class="canvas-placeholder"><div class="big">▶</div>CLICK RUN TO EXPLODE</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+<!-- ══════════════════════════════════════════════════════════ -->
+<!-- §4 — YOUR HERO                                              -->
+<!-- ══════════════════════════════════════════════════════════ -->
+<section class="chapter" id="s4">
+  <div class="ch-head">
+    <div class="ch-num">04</div>
+    <div class="ch-title">🕹️ Your Hero</div>
+    <div class="ch-tag">keyboard · player control</div>
+  </div>
+
+  <div class="learn">
+    <h3>Learn</h3>
+    <p>Now YOU control the action. The function <code>is_pressed("left")</code> returns <code>True</code> when you're holding the left arrow key, and <code>False</code> otherwise.</p>
+    <ul>
+      <li><code>is_pressed("left")</code>, <code>"right"</code>, <code>"up"</code>, <code>"down"</code></li>
+      <li><code>is_pressed("space")</code> — for jumping, shooting, anything</li>
+      <li>Also works: <code>"w"</code>, <code>"a"</code>, <code>"s"</code>, <code>"d"</code>, any letter</li>
+    </ul>
+    <p>The pattern:</p>
+<pre style="background:rgba(46,233,255,0.08);padding:12px 16px;border-radius:8px;font-family:var(--ff-code);font-size:12.5px;line-height:1.7;margin:8px 0;color:#d5d2e5;white-space:pre-wrap">if is_pressed("left"):
+    player_x = player_x - 5</pre>
+    <div class="tip"><b>Click on the canvas first</b> so your keyboard input goes to the game, not to the rest of the page. You should see a glow around the canvas when it's "focused".</div>
+  </div>
+
+  <div class="cell">
+    <div class="cell-head">
+      <span class="cell-label"><span class="dot"></span>EXAMPLE · Arrow Key Hero</span>
+      <div class="cell-controls">
+        <button class="cell-btn stop" data-action="stop">■ Stop</button>
+        <button class="cell-btn" data-action="reset">Reset</button>
+        <button class="cell-btn run" data-action="run">▶ Run</button>
+      </div>
+    </div>
+    <div class="cell-body">
+<textarea class="code-editor" spellcheck="false">canvas(500, 400)
+
+# Hero starting position
+hero_x = 250
+hero_y = 200
+speed = 5
+
+def draw(frame):
+    global hero_x, hero_y
+    
+    background("#0a1a3d")
+    
+    # Move based on arrow keys
+    if is_pressed("left"):
+        hero_x = hero_x - speed
+    if is_pressed("right"):
+        hero_x = hero_x + speed
+    if is_pressed("up"):
+        hero_y = hero_y - speed
+    if is_pressed("down"):
+        hero_y = hero_y + speed
+    
+    # Stay on screen
+    if hero_x < 20: hero_x = 20
+    if hero_x > 480: hero_x = 480
+    if hero_y < 20: hero_y = 20
+    if hero_y > 380: hero_y = 380
+    
+    # Draw the hero (emoji-sized to 50)
+    emoji("🚀", hero_x, hero_y, 50)
+    
+    # HUD
+    text("Use ARROW KEYS to move", 10, 30, "white", 14)
+
+run(draw)
+</textarea>
+      <div class="canvas-wrap">
+        <canvas class="game-canvas" width="500" height="400"></canvas>
+        <div class="canvas-placeholder"><div class="big">▶</div>CLICK RUN, THEN CLICK CANVAS</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="challenge">
+    <h3>Your Turn</h3>
+    <h4>🦸 Platformer Jump</h4>
+    <p>Let's give your hero a <b>real jump</b> — gravity pulls them down, SPACE makes them leap up.</p>
+    <ol>
+      <li><b>TODO 1:</b> Change the emoji to your favorite character (😎, 🐸, 🧙, 🥷, anything)</li>
+      <li><b>TODO 2:</b> When <code>is_pressed("space")</code> <b>and</b> the hero is on the ground, set <code>vy = -12</code> (a strong upward push)</li>
+      <li><b>TODO 3:</b> Add <b>gravity</b> — each frame: <code>vy += 0.6</code></li>
+      <li><b>TODO 4:</b> Apply vy: <code>hero_y += vy</code>. Stop at the ground level.</li>
+      <li><b>TODO 5:</b> Draw at least 3 colorful platforms (rectangles) the hero can land on as decoration</li>
+    </ol>
+    <div class="bonus"><b>Bonus:</b> Make your hero change emoji based on action — walking 🚶, jumping 🤸, landing 💥. Use <code>if vy &lt; 0: …</code> to detect jumping.</div>
+  </div>
+
+  <div class="cell challenge-cell">
+    <div class="cell-head">
+      <span class="cell-label"><span class="dot"></span>Your Code · Platform Hero</span>
+      <div class="cell-controls">
+        <button class="cell-btn stop" data-action="stop">■ Stop</button>
+        <button class="cell-btn" data-action="reset">Reset</button>
+        <button class="cell-btn run" data-action="run">▶ Run</button>
+      </div>
+    </div>
+    <div class="cell-body">
+<textarea class="code-editor" spellcheck="false">canvas(500, 400)
+
+hero_x = 100
+hero_y = 340    # standing on ground
+vy = 0
+GROUND = 340
+speed = 5
+
+def draw(frame):
+    global hero_x, hero_y, vy
+    
+    background("#1a0d3d")
+    
+    # Draw ground
+    rect(0, GROUND + 25, 500, 60, "saddlebrown")
+    rect(0, GROUND + 20, 500, 5, "limegreen")
+    
+    # TODO 5 — Draw 3 platforms (rects) here
+    # rect(80, 250, 80, 15, "purple")
+    # rect(...)
+    # rect(...)
+    
+    # Horizontal movement
+    if is_pressed("left"):
+        hero_x -= speed
+    if is_pressed("right"):
+        hero_x += speed
+    
+    # TODO 2 — Jump when space pressed AND on the ground
+    # if is_pressed("space") and hero_y >= GROUND:
+    #     vy = -12
+    
+    # TODO 3 — Apply gravity
+    # vy += 0.6
+    
+    # TODO 4 — Apply vertical velocity, stop at ground
+    # hero_y += vy
+    # if hero_y > GROUND:
+    #     hero_y = GROUND
+    #     vy = 0
+    
+    # TODO 1 — Change to YOUR character emoji!
+    emoji("🚀", hero_x, hero_y, 50)
+    
+    text("← → to run  ·  SPACE to jump", 10, 30, "white", 14)
+
+run(draw)
+</textarea>
+      <div class="canvas-wrap">
+        <canvas class="game-canvas" width="500" height="400"></canvas>
+        <div class="canvas-placeholder"><div class="big">▶</div>CLICK RUN, THEN CLICK CANVAS</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+<!-- ══════════════════════════════════════════════════════════ -->
+<!-- §5 — STAR CATCHER                                           -->
+<!-- ══════════════════════════════════════════════════════════ -->
+<section class="chapter" id="s5">
+  <div class="ch-head">
+    <div class="ch-num">05</div>
+    <div class="ch-title">⭐ Star Catcher</div>
+    <div class="ch-tag">collision · score · full game</div>
+  </div>
+
+  <div class="learn">
+    <h3>Learn</h3>
+    <p>Here's everything together: a player you control, an object to catch, a score that goes up, difficulty that scales. <b>This is a real game.</b></p>
+    <p>Key pieces:</p>
+    <ul>
+      <li><b>Collision check:</b> <code>abs(star_x - paddle_x) &lt; paddle_width / 2</code> — are they close enough horizontally?</li>
+      <li><b>Score:</b> a simple counter that increases on catch</li>
+      <li><b>Difficulty:</b> speed up the star each time it's caught</li>
+      <li><b>Respawn:</b> put the star back at the top with a random x</li>
+    </ul>
+    <div class="tip"><b>Make it yours:</b> The whole game is ~40 lines. Every single number can be changed. Every emoji can be swapped. Tune until it feels fun.</div>
+  </div>
+
+  <div class="cell">
+    <div class="cell-head">
+      <span class="cell-label"><span class="dot"></span>EXAMPLE · Star Catcher Game</span>
+      <div class="cell-controls">
+        <button class="cell-btn stop" data-action="stop">■ Stop</button>
+        <button class="cell-btn" data-action="reset">Reset</button>
+        <button class="cell-btn run" data-action="run">▶ Run</button>
+      </div>
+    </div>
+    <div class="cell-body">
+<textarea class="code-editor" spellcheck="false">import random as r
+
+canvas(500, 400)
+
+# Paddle (player)
+paddle_x = 250
+paddle_w = 80
+paddle_speed = 7
+
+# Star
+star_x = r.randint(50, 450)
+star_y = 0
+star_speed = 3
+
+# Game state
+score = 0
+misses = 0
+
+def draw(frame):
+    global paddle_x, star_x, star_y, star_speed, score, misses
+    
+    background("#0a0520")
+    
+    # Move paddle
+    if is_pressed("left"):
+        paddle_x -= paddle_speed
+    if is_pressed("right"):
+        paddle_x += paddle_speed
+    if paddle_x < paddle_w/2: paddle_x = paddle_w/2
+    if paddle_x > 500 - paddle_w/2: paddle_x = 500 - paddle_w/2
+    
+    # Move star down
+    star_y += star_speed
+    
+    # Star caught?
+    if star_y > 360 and abs(star_x - paddle_x) < paddle_w / 2:
+        score += 1
+        star_speed += 0.3
+        star_x = r.randint(30, 470)
+        star_y = 0
+    # Or missed?
+    elif star_y > 400:
+        misses += 1
+        star_x = r.randint(30, 470)
+        star_y = 0
+    
+    # Draw paddle
+    rect(paddle_x - paddle_w/2, 375, paddle_w, 14, "cyan")
+    
+    # Draw star
+    emoji("⭐", star_x, star_y, 34)
+    
+    # HUD
+    text("Score: " + str(score), 10, 30, "gold", 22)
+    text("Missed: " + str(misses) + "/3", 370, 30, "hotpink", 16)
+    
+    # Game over
+    if misses >= 3:
+        background("rgba(0,0,0,0.7)")
+        text("GAME OVER", 140, 200, "red", 48)
+        text("Final score: " + str(score), 170, 250, "white", 20)
+
+run(draw)
+</textarea>
+      <div class="canvas-wrap">
+        <canvas class="game-canvas" width="500" height="400"></canvas>
+        <div class="canvas-placeholder"><div class="big">▶</div>CLICK RUN, THEN ← → TO CATCH</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="challenge">
+    <h3>Your Turn</h3>
+    <h4>💣 Add Bombs &amp; Power-Ups</h4>
+    <p>Your mission: make the game <b>twice as fun</b>. Pick from these upgrades and add as many as you can:</p>
+    <ol>
+      <li><b>💣 Bombs:</b> Sometimes spawn a bomb emoji instead of a star. If caught → lose 1 life. If missed → no penalty. Hint: use <code>r.random() &lt; 0.3</code> to decide bomb vs star at spawn time.</li>
+      <li><b>❤️ Power-ups:</b> Rarely (10% chance), spawn a heart that restores a life when caught.</li>
+      <li><b>🎨 New look:</b> Change colors, the paddle shape, background. Maybe make the background gradient based on score?</li>
+      <li><b>⚡ Combo system:</b> Catch 3 in a row → bonus +5 points. Display "COMBO x3!" on screen.</li>
+      <li><b>🏁 Win condition:</b> If score reaches 20, show "YOU WIN!"</li>
+    </ol>
+    <div class="bonus"><b>Bonus:</b> Add a second falling object type (a gem worth 3 points). Add a "lives" display with ❤️ emojis. Flash the background red when a bomb is caught.</div>
+  </div>
+
+  <div class="cell challenge-cell">
+    <div class="cell-head">
+      <span class="cell-label"><span class="dot"></span>Your Code · Upgraded Game</span>
+      <div class="cell-controls">
+        <button class="cell-btn stop" data-action="stop">■ Stop</button>
+        <button class="cell-btn" data-action="reset">Reset</button>
+        <button class="cell-btn run" data-action="run">▶ Run</button>
+      </div>
+    </div>
+    <div class="cell-body">
+<textarea class="code-editor" spellcheck="false">import random as r
+
+canvas(500, 400)
+
+paddle_x = 250
+paddle_w = 80
+
+falling_x = r.randint(50, 450)
+falling_y = 0
+falling_type = "star"   # "star", "bomb", or "heart"
+falling_speed = 3
+
+score = 0
+lives = 3
+
+def spawn():
+    """Pick a random item to drop next."""
+    global falling_x, falling_y, falling_type
+    falling_x = r.randint(30, 470)
+    falling_y = 0
+    roll = r.random()
+    # TODO 1 — pick the type
+    # if roll < 0.1:       falling_type = "heart"
+    # elif roll < 0.4:     falling_type = "bomb"
+    # else:                falling_type = "star"
+    falling_type = "star"
+
+def draw(frame):
+    global paddle_x, falling_y, falling_speed, score, lives
+    
+    background("#0a0520")
+    
+    # Paddle movement
+    if is_pressed("left"):  paddle_x -= 7
+    if is_pressed("right"): paddle_x += 7
+    if paddle_x < paddle_w/2: paddle_x = paddle_w/2
+    if paddle_x > 500 - paddle_w/2: paddle_x = 500 - paddle_w/2
+    
+    # Item falls
+    falling_y += falling_speed
+    
+    caught = falling_y > 360 and abs(falling_x - paddle_x) < paddle_w/2
+    missed = falling_y > 400
+    
+    if caught:
+        # TODO 2 — Handle different item types
+        if falling_type == "star":
+            score += 1
+            falling_speed += 0.2
+        # elif falling_type == "bomb":
+        #     lives -= 1
+        # elif falling_type == "heart":
+        #     lives += 1
+        spawn()
+    elif missed:
+        if falling_type == "star":
+            lives -= 1     # missing a star costs a life
+        spawn()
+    
+    # Draw paddle
+    rect(paddle_x - paddle_w/2, 375, paddle_w, 14, "cyan")
+    
+    # Draw falling item
+    if falling_type == "star":
+        emoji("⭐", falling_x, falling_y, 34)
+    elif falling_type == "bomb":
+        emoji("💣", falling_x, falling_y, 34)
+    elif falling_type == "heart":
+        emoji("❤️", falling_x, falling_y, 34)
+    
+    # HUD
+    text("Score: " + str(score), 10, 30, "gold", 22)
+    text("Lives: " + "❤️" * max(0, lives), 340, 30, "white", 18)
+    
+    # TODO 3 — Win / lose screens
+    if lives <= 0:
+        background("rgba(50,0,0,0.7)")
+        text("GAME OVER", 140, 200, "red", 48)
+    # if score >= 20:
+    #     ...
+
+run(draw)
+</textarea>
+      <div class="canvas-wrap">
+        <canvas class="game-canvas" width="500" height="400"></canvas>
+        <div class="canvas-placeholder"><div class="big">▶</div>CLICK RUN, THEN PLAY</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+<!-- ══════════════════════════════════════════════════════════ -->
+<!-- §6 — GAME JAM                                               -->
+<!-- ══════════════════════════════════════════════════════════ -->
+<section class="chapter" id="s6">
+  <div class="ch-head">
+    <div class="ch-num">06</div>
+    <div class="ch-title">🚀 Game Jam</div>
+    <div class="ch-tag">templates · your rules</div>
+  </div>
+
+  <div class="learn">
+    <h3>Launch Pad</h3>
+    <p>This is your sandbox. Two complete, working game templates are below — <b>Snake</b> and <b>Pong</b>. Run them, understand them, then <b>remix them into something new</b>.</p>
+    <p>Ideas to get you started:</p>
+    <ul>
+      <li>🐍 <b>Snake remix:</b> two snakes racing · snake that gets faster · walls that appear over time</li>
+      <li>🏓 <b>Pong remix:</b> 1-player vs AI · gravity ball · multi-ball chaos · power-ups</li>
+      <li>🎯 <b>Original ideas:</b> maze escape · dodging game · rhythm tapper · clicker game · drawing game · balloon pop</li>
+    </ul>
+  </div>
+
+  <div class="challenge">
+    <h3>Template A</h3>
+    <h4>🐍 Snake</h4>
+    <p>Classic snake. Arrow keys to turn. Eat the red dot to grow. Don't hit yourself!</p>
+  </div>
+
+  <div class="cell sandbox">
+    <div class="cell-head">
+      <span class="cell-label"><span class="dot"></span>TEMPLATE · Snake</span>
+      <div class="cell-controls">
+        <button class="cell-btn stop" data-action="stop">■ Stop</button>
+        <button class="cell-btn" data-action="reset">Reset</button>
+        <button class="cell-btn run" data-action="run">▶ Run</button>
+      </div>
+    </div>
+    <div class="cell-body">
+<textarea class="code-editor" spellcheck="false">import random as r
+
+canvas(500, 400)
+
+CELL = 20
+COLS = 25    # 500 / 20
+ROWS = 20    # 400 / 20
+
+snake = [{"x": 10, "y": 10}]
+direction = {"x": 1, "y": 0}
+food_x = 15
+food_y = 10
+game_over = False
+score = 0
+move_timer = 0
+
+def draw(frame):
+    global direction, food_x, food_y, game_over, score, move_timer
+    
+    background("#0d1020")
+    
+    if not game_over:
+        # Read input (prevent 180° turns)
+        if is_pressed("left")  and direction["x"] !=  1: direction = {"x": -1, "y": 0}
+        if is_pressed("right") and direction["x"] != -1: direction = {"x":  1, "y": 0}
+        if is_pressed("up")    and direction["y"] !=  1: direction = {"x": 0, "y": -1}
+        if is_pressed("down")  and direction["y"] != -1: direction = {"x": 0, "y":  1}
+        
+        # Move snake every 6 frames (10 moves/sec)
+        move_timer += 1
+        if move_timer >= 6:
+            move_timer = 0
+            head = snake[0]
+            new_head = {"x": head["x"] + direction["x"], "y": head["y"] + direction["y"]}
+            
+            # Crash into wall?
+            if new_head["x"] < 0 or new_head["x"] >= COLS or new_head["y"] < 0 or new_head["y"] >= ROWS:
+                game_over = True
+            # Crash into self?
+            elif any(seg["x"] == new_head["x"] and seg["y"] == new_head["y"] for seg in snake):
+                game_over = True
+            else:
+                snake.insert(0, new_head)
+                # Ate food?
+                if new_head["x"] == food_x and new_head["y"] == food_y:
+                    score += 1
+                    food_x = r.randint(0, COLS-1)
+                    food_y = r.randint(0, ROWS-1)
+                else:
+                    snake.pop()     # remove tail (snake stays same length)
+    
+    # Draw food
+    rect(food_x * CELL + 2, food_y * CELL + 2, CELL - 4, CELL - 4, "crimson")
+    
+    # Draw snake
+    for i, seg in enumerate(snake):
+        color = "lime" if i == 0 else "limegreen"
+        rect(seg["x"] * CELL + 1, seg["y"] * CELL + 1, CELL - 2, CELL - 2, color)
+    
+    # HUD
+    text("Score: " + str(score), 10, 25, "white", 16)
+    
+    if game_over:
+        background("rgba(0,0,0,0.6)")
+        text("GAME OVER", 150, 200, "red", 40)
+
+run(draw)
+</textarea>
+      <div class="canvas-wrap">
+        <canvas class="game-canvas" width="500" height="400"></canvas>
+        <div class="canvas-placeholder"><div class="big">🐍</div>CLICK RUN TO PLAY SNAKE</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="challenge">
+    <h3>Template B</h3>
+    <h4>🏓 Pong (vs AI)</h4>
+    <p>You (left paddle, <b>W/S</b> keys) vs. computer (right paddle, auto-tracks). First to 5 wins.</p>
+  </div>
+
+  <div class="cell sandbox">
+    <div class="cell-head">
+      <span class="cell-label"><span class="dot"></span>TEMPLATE · Pong</span>
+      <div class="cell-controls">
+        <button class="cell-btn stop" data-action="stop">■ Stop</button>
+        <button class="cell-btn" data-action="reset">Reset</button>
+        <button class="cell-btn run" data-action="run">▶ Run</button>
+      </div>
+    </div>
+    <div class="cell-body">
+<textarea class="code-editor" spellcheck="false">import random as r
+
+canvas(500, 400)
+
+# Paddles
+left_y  = 170
+right_y = 170
+PH = 60       # paddle height
+PW = 10       # paddle width
+
+# Ball
+ball_x = 250
+ball_y = 200
+bvx = 4 * r.choice([-1, 1])
+bvy = 3 * r.choice([-1, 1])
+
+# Score
+left_score = 0
+right_score = 0
+winner = None
+
+def reset_ball():
+    global ball_x, ball_y, bvx, bvy
+    ball_x = 250
+    ball_y = 200
+    bvx = 4 * r.choice([-1, 1])
+    bvy = 3 * r.choice([-1, 1])
+
+def draw(frame):
+    global left_y, right_y, ball_x, ball_y, bvx, bvy, left_score, right_score, winner
+    
+    background("#050510")
+    
+    # Center line
+    for y in range(10, 400, 20):
+        rect(248, y, 4, 10, "rgba(255,255,255,0.3)")
+    
+    if winner is None:
+        # Player (W/S)
+        if is_pressed("w"): left_y -= 6
+        if is_pressed("s"): left_y += 6
+        left_y = max(0, min(400 - PH, left_y))
+        
+        # AI (follow ball with some lag)
+        target = ball_y - PH / 2
+        if right_y < target - 3: right_y += 4
+        if right_y > target + 3: right_y -= 4
+        right_y = max(0, min(400 - PH, right_y))
+        
+        # Ball physics
+        ball_x += bvx
+        ball_y += bvy
+        
+        # Top/bottom walls
+        if ball_y < 6 or ball_y > 394: bvy = -bvy
+        
+        # Left paddle collision
+        if ball_x < 20 and left_y < ball_y < left_y + PH:
+            bvx = abs(bvx) + 0.2
+            ball_x = 20
+        # Right paddle
+        if ball_x > 480 and right_y < ball_y < right_y + PH:
+            bvx = -abs(bvx) - 0.2
+            ball_x = 480
+        
+        # Score
+        if ball_x < 0:
+            right_score += 1
+            reset_ball()
+        if ball_x > 500:
+            left_score += 1
+            reset_ball()
+        
+        # Win check
+        if left_score >= 5: winner = "YOU WIN! 🏆"
+        if right_score >= 5: winner = "CPU WINS 🤖"
+    
+    # Draw paddles
+    rect(10, left_y, PW, PH, "cyan")
+    rect(480, right_y, PW, PH, "hotpink")
+    
+    # Draw ball
+    circle(ball_x, ball_y, 7, "white")
+    
+    # Score
+    text(str(left_score), 200, 50, "cyan", 40)
+    text(str(right_score), 285, 50, "hotpink", 40)
+    text("W / S to move", 10, 390, "gray", 12)
+    
+    if winner:
+        background("rgba(0,0,0,0.7)")
+        text(winner, 140, 200, "gold", 32)
+
+run(draw)
+</textarea>
+      <div class="canvas-wrap">
+        <canvas class="game-canvas" width="500" height="400"></canvas>
+        <div class="canvas-placeholder"><div class="big">🏓</div>CLICK RUN · USE W/S KEYS</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="challenge" style="margin-top:36px">
+    <h3>Blank Canvas</h3>
+    <h4>🎨 Build Anything</h4>
+    <p>Start from zero. All your tools are loaded. Look at the API reference at the top for every function.</p>
+    <p><b>Quick ideas if you're stuck:</b></p>
+    <ul>
+      <li>🎯 <b>Target shooter</b> — click-and-hold, circle that chases your cursor, crosshair. (Use <code>is_pressed("space")</code> to shoot.)</li>
+      <li>🪂 <b>Dodger</b> — you fall, avoid spikes scrolling up from below</li>
+      <li>🎨 <b>Drawing app</b> — hero leaves a colored trail as you move them</li>
+      <li>⚡ <b>Reaction game</b> — tap SPACE the instant the screen turns green</li>
+      <li>🧩 <b>Memory</b> — flash a pattern of colored squares, player repeats it</li>
+    </ul>
+  </div>
+
+  <div class="cell sandbox">
+    <div class="cell-head">
+      <span class="cell-label"><span class="dot"></span>BLANK CANVAS · Your Game</span>
+      <div class="cell-controls">
+        <button class="cell-btn stop" data-action="stop">■ Stop</button>
+        <button class="cell-btn" data-action="reset">Reset</button>
+        <button class="cell-btn run" data-action="run">▶ Run</button>
+      </div>
+    </div>
+    <div class="cell-body">
+<textarea class="code-editor" spellcheck="false">import random as r
+
+canvas(500, 400)
+
+# ═══════════════════════════════════════
+#   YOUR GAME STARTS HERE
+#   
+#   • Declare your variables up here
+#   • Write your draw(frame) function
+#   • End with run(draw)
+#
+#   Have fun! 🎮
+# ═══════════════════════════════════════
+
+hero_x = 250
+hero_y = 200
+
+def draw(frame):
+    global hero_x, hero_y
+    
+    background("#0a0a20")
+    
+    # Your code here!
+    emoji("🎮", hero_x, hero_y, 60)
+    text("BUILD SOMETHING COOL", 90, 30, "cyan", 18)
+
+run(draw)
+</textarea>
+      <div class="canvas-wrap">
+        <canvas class="game-canvas" width="500" height="400"></canvas>
+        <div class="canvas-placeholder"><div class="big">✨</div>YOUR IMAGINATION GOES HERE</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+<!-- ═══ FOOTER ═══ -->
+<footer>
+  <p><b>MAKE YOUR GAME LAB v2 · VISUAL EDITION</b></p>
+  <p style="margin-top:8px">Mr. Omar · Austin Peace Academy · Spring 2026</p>
+  <p style="margin-top:12px;font-size:10px">Python runs in your browser via <a href="https://pyodide.org" target="_blank">Pyodide</a> · Graphics via HTML5 Canvas · No install needed</p>
+</footer>
+
+
+<!-- ═══════════════════════════════════════════════════════════ -->
+<!-- SCRIPTS                                                      -->
+<!-- ═══════════════════════════════════════════════════════════ -->
+<script>
+/* ═══════ Globals ═══════ */
+let pyodide = null;
+const originalCode = new WeakMap();
+
+// Active animation state (only one cell animates at a time)
+let activeAnim = null;          // { cellEl, fn, rafId, frame }
+
+// Keyboard state (shared across all cells)
+const keyState = {};
+
+// Active canvas context (set by canvas() in Python)
+let activeCtx = null;
+let activeCanvas = null;
+
+/* ═══════ Keyboard tracking ═══════ */
+document.addEventListener('keydown', (e) => {
+  const k = e.key.toLowerCase();
+  keyState[k] = true;
+  // Aliases
+  if (k === 'arrowleft')  keyState['left']  = true;
+  if (k === 'arrowright') keyState['right'] = true;
+  if (k === 'arrowup')    keyState['up']    = true;
+  if (k === 'arrowdown')  keyState['down']  = true;
+  if (k === ' ')          keyState['space'] = true;
+  
+  // Prevent page scroll during games (when not typing)
+  const typing = ['INPUT', 'TEXTAREA'].includes(document.activeElement?.tagName);
+  if (activeAnim && !typing && ['arrowleft','arrowright','arrowup','arrowdown',' '].includes(k)) {
+    e.preventDefault();
+  }
+});
+document.addEventListener('keyup', (e) => {
+  const k = e.key.toLowerCase();
+  keyState[k] = false;
+  if (k === 'arrowleft')  keyState['left']  = false;
+  if (k === 'arrowright') keyState['right'] = false;
+  if (k === 'arrowup')    keyState['up']    = false;
+  if (k === 'arrowdown')  keyState['down']  = false;
+  if (k === ' ')          keyState['space'] = false;
+});
+
+/* ═══════ JS functions callable from Python ═══════ */
+window.__game = {
+  setCanvas(width, height) {
+    if (!activeCanvas) return;
+    activeCanvas.width = width;
+    activeCanvas.height = height;
+    activeCtx = activeCanvas.getContext('2d');
+  },
+  background(color) {
+    if (!activeCtx) return;
+    activeCtx.fillStyle = color;
+    activeCtx.fillRect(0, 0, activeCanvas.width, activeCanvas.height);
+  },
+  circle(x, y, r, color) {
+    if (!activeCtx) return;
+    activeCtx.fillStyle = color;
+    activeCtx.beginPath();
+    activeCtx.arc(x, y, r, 0, Math.PI * 2);
+    activeCtx.fill();
+  },
+  rect(x, y, w, h, color) {
+    if (!activeCtx) return;
+    activeCtx.fillStyle = color;
+    activeCtx.fillRect(x, y, w, h);
+  },
+  line(x1, y1, x2, y2, color, width = 2) {
+    if (!activeCtx) return;
+    activeCtx.strokeStyle = color;
+    activeCtx.lineWidth = width;
+    activeCtx.beginPath();
+    activeCtx.moveTo(x1, y1);
+    activeCtx.lineTo(x2, y2);
+    activeCtx.stroke();
+  },
+  triangle(x1, y1, x2, y2, x3, y3, color) {
+    if (!activeCtx) return;
+    activeCtx.fillStyle = color;
+    activeCtx.beginPath();
+    activeCtx.moveTo(x1, y1);
+    activeCtx.lineTo(x2, y2);
+    activeCtx.lineTo(x3, y3);
+    activeCtx.closePath();
+    activeCtx.fill();
+  },
+  text(msg, x, y, color, size) {
+    if (!activeCtx) return;
+    activeCtx.fillStyle = color;
+    activeCtx.font = `${size}px 'DM Sans', sans-serif`;
+    activeCtx.textBaseline = 'alphabetic';
+    activeCtx.fillText(String(msg), x, y);
+  },
+  emoji(char, x, y, size) {
+    if (!activeCtx) return;
+    activeCtx.font = `${size}px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif`;
+    activeCtx.textAlign = 'center';
+    activeCtx.textBaseline = 'middle';
+    activeCtx.fillText(String(char), x, y);
+    activeCtx.textAlign = 'start';
+    activeCtx.textBaseline = 'alphabetic';
+  },
+  isPressed(key) {
+    return !!keyState[String(key).toLowerCase()];
+  },
+  randomColor() {
+    const colors = ['red','orange','gold','lime','cyan','hotpink','violet','white','coral','aqua','magenta','chartreuse','deepskyblue','yellow'];
+    return colors[Math.floor(Math.random() * colors.length)];
+  },
+  /** Called by Python's run(fn) — register animation fn for current cell */
+  startLoop(pyFn) {
+    if (window._currentCellEl) {
+      window._pendingAnim = { cellEl: window._currentCellEl, fn: pyFn };
+    }
+  },
+};
+
+/* ═══════ Boot Pyodide + install Python API ═══════ */
+async function initPyodide() {
+  const msg = document.getElementById('load-msg');
+  try {
+    msg.textContent = 'DOWNLOADING PYTHON...';
+    pyodide = await loadPyodide();
+    msg.textContent = 'INSTALLING GAME API...';
+
+    // Install Python-side API that delegates to window.__game
+    pyodide.runPython(`
+import js
+from js import Math
+import random
+
+_g = js.window.__game
+
+def canvas(w=500, h=400):
+    _g.setCanvas(w, h)
+
+def background(color):
+    _g.background(color)
+
+def clear(color="black"):
+    _g.background(color)
+
+def circle(x, y, r, color="white"):
+    _g.circle(x, y, r, color)
+
+def rect(x, y, w, h, color="white"):
+    _g.rect(x, y, w, h, color)
+
+def line(x1, y1, x2, y2, color="white", width=2):
+    _g.line(x1, y1, x2, y2, color, width)
+
+def triangle(x1, y1, x2, y2, x3, y3, color="white"):
+    _g.triangle(x1, y1, x2, y2, x3, y3, color)
+
+def text(msg, x, y, color="white", size=20):
+    _g.text(str(msg), x, y, color, size)
+
+def emoji(char, x, y, size=40):
+    _g.emoji(str(char), x, y, size)
+
+def is_pressed(key):
+    return bool(_g.isPressed(str(key)))
+
+def random_color():
+    return str(_g.randomColor())
+
+def distance(x1, y1, x2, y2):
+    return ((x1-x2)**2 + (y1-y2)**2) ** 0.5
+
+def run(fn):
+    _g.startLoop(fn)
+
+# Also expose as builtins so students don't have to import
+import builtins
+for name in ['canvas','background','clear','circle','rect','line','triangle',
+            'text','emoji','is_pressed','random_color','distance','run']:
+    setattr(builtins, name, globals()[name])
+builtins.random = random
+    `);
+
+    msg.textContent = 'READY!';
+    // Save original code for resets
+    document.querySelectorAll('.code-editor').forEach(ta => {
+      originalCode.set(ta, ta.value);
+    });
+    setTimeout(() => document.getElementById('loading').classList.add('hidden'), 250);
+  } catch (err) {
+    msg.innerHTML = 'LOAD FAILED: ' + err.message;
+  }
+}
+initPyodide();
+
+
+/* ═══════ Stop the active animation ═══════ */
+function stopActiveAnim() {
+  if (activeAnim) {
+    cancelAnimationFrame(activeAnim.rafId);
+    // Remove the focus ring
+    if (activeAnim.cellEl) {
+      const canvas = activeAnim.cellEl.querySelector('canvas');
+      if (canvas) canvas.style.boxShadow = '';
+    }
+    activeAnim = null;
+  }
+}
+
+
+/* ═══════ Run a cell ═══════ */
+async function runCell(cellEl) {
+  if (!pyodide) return;
+  const btn = cellEl.querySelector('[data-action="run"]');
+  const code = cellEl.querySelector('.code-editor').value;
+  const canvas = cellEl.querySelector('canvas');
+  const placeholder = cellEl.querySelector('.canvas-placeholder');
+  const consoleEl = cellEl.querySelector('.cell-console');
+  
+  // Stop any running animation (from this or another cell)
+  stopActiveAnim();
+  
+  btn.classList.add('running');
+  btn.disabled = true;
+  
+  // Clear console
+  if (consoleEl) {
+    consoleEl.classList.remove('visible');
+    const pre = consoleEl.querySelector('pre');
+    if (pre) pre.innerHTML = '';
+  }
+  
+  // Set this cell as the current drawing target
+  activeCanvas = canvas;
+  activeCtx = canvas.getContext('2d');
+  window._currentCellEl = cellEl;
+  window._pendingAnim = null;
+  
+  // Clear canvas to start
+  activeCtx.fillStyle = '#000';
+  activeCtx.fillRect(0, 0, canvas.width, canvas.height);
+  placeholder.classList.add('hidden');
+
+  try {
+    // Fresh stdout for prints (optional output)
+    pyodide.runPython(`
+import sys, io
+sys.stdout = io.StringIO()
+sys.stderr = io.StringIO()
+    `);
+
+    // Execute code
+    await pyodide.runPythonAsync(code);
+
+    // Grab any printed output
+    const out = pyodide.runPython(`sys.stdout.getvalue()`);
+    const err = pyodide.runPython(`sys.stderr.getvalue()`);
+    if ((out && out.trim()) || (err && err.trim())) {
+      showConsole(cellEl, out, err);
+    }
+
+    // If Python called run(draw), start the animation
+    if (window._pendingAnim) {
+      const { cellEl: targetCell, fn } = window._pendingAnim;
+      startAnimation(targetCell, fn);
+      // Add focus glow
+      canvas.style.boxShadow = '0 0 30px rgba(150,255,46,0.35)';
+    }
+
+  } catch (err) {
+    placeholder.classList.remove('hidden');
+    placeholder.innerHTML = '<div class="big" style="color:#ff5577">✕</div>ERROR — see console';
+    showConsole(cellEl, '', err.message);
+  } finally {
+    btn.classList.remove('running');
+    btn.disabled = false;
+    window._currentCellEl = null;
+    window._pendingAnim = null;
+  }
+}
+
+function showConsole(cellEl, out, err) {
+  const consoleEl = cellEl.querySelector('.cell-console');
+  if (!consoleEl) return;
+  const pre = consoleEl.querySelector('pre');
+  let html = '';
+  if (out) html += '<span>' + esc(out) + '</span>';
+  if (err) html += '<span class="err">' + esc(err) + '</span>';
+  pre.innerHTML = html;
+  consoleEl.classList.add('visible');
+}
+
+/* ═══════ Animation loop ═══════ */
+function startAnimation(cellEl, pyFn) {
+  const canvas = cellEl.querySelector('canvas');
+  const ctx = canvas.getContext('2d');
+  
+  activeAnim = { cellEl, fn: pyFn, rafId: null, frame: 0 };
+  
+  function loop() {
+    if (!activeAnim || activeAnim.cellEl !== cellEl) return;
+    try {
+      // Ensure each frame draws to THIS cell's canvas
+      activeCanvas = canvas;
+      activeCtx = ctx;
+      pyFn(activeAnim.frame);
+      activeAnim.frame++;
+      activeAnim.rafId = requestAnimationFrame(loop);
+    } catch (err) {
+      console.error('Animation error:', err);
+      stopActiveAnim();
+      showConsole(cellEl, '', 'Animation error: ' + err.message);
+    }
+  }
+  activeAnim.rafId = requestAnimationFrame(loop);
+}
+
+
+/* ═══════ Reset cell ═══════ */
+function resetCell(cellEl) {
+  const ta = cellEl.querySelector('.code-editor');
+  if (originalCode.has(ta)) ta.value = originalCode.get(ta);
+  // Stop if this is the active cell
+  if (activeAnim && activeAnim.cellEl === cellEl) stopActiveAnim();
+  // Reset canvas
+  const canvas = cellEl.querySelector('canvas');
+  const ctx = canvas.getContext('2d');
+  ctx.fillStyle = '#000';
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+  canvas.style.boxShadow = '';
+  // Show placeholder
+  cellEl.querySelector('.canvas-placeholder').classList.remove('hidden');
+  cellEl.querySelector('.canvas-placeholder').innerHTML = '<div class="big">▶</div>CLICK RUN TO START';
+  // Hide console
+  const consoleEl = cellEl.querySelector('.cell-console');
+  if (consoleEl) consoleEl.classList.remove('visible');
+}
+
+
+/* ═══════ Stop button on a specific cell ═══════ */
+function stopCell(cellEl) {
+  if (activeAnim && activeAnim.cellEl === cellEl) stopActiveAnim();
+  const canvas = cellEl.querySelector('canvas');
+  canvas.style.boxShadow = '';
+}
+
+
+/* ═══════ Wire up button clicks ═══════ */
+document.addEventListener('click', (e) => {
+  const btn = e.target.closest('[data-action]');
+  if (!btn) return;
+  const cellEl = btn.closest('.cell');
+  if (!cellEl) return;
+  const action = btn.dataset.action;
+  if (action === 'run')   runCell(cellEl);
+  if (action === 'reset') resetCell(cellEl);
+  if (action === 'stop')  stopCell(cellEl);
+});
+
+
+/* ═══════ Click canvas → focus (for keyboard games) ═══════ */
+document.querySelectorAll('canvas.game-canvas').forEach(c => {
+  c.tabIndex = 0;
+  c.style.outline = 'none';
+});
+
+
+/* ═══════ Tab inserts spaces ═══════ */
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Tab' && e.target.classList.contains('code-editor')) {
+    e.preventDefault();
+    const ta = e.target;
+    const s = ta.selectionStart, en = ta.selectionEnd;
+    ta.value = ta.value.substring(0, s) + '    ' + ta.value.substring(en);
+    ta.selectionStart = ta.selectionEnd = s + 4;
+  }
+});
+
+
+/* ═══════ Add console divs to each cell (dynamically) ═══════ */
+document.querySelectorAll('.cell').forEach(c => {
+  if (!c.querySelector('.cell-console')) {
+    const el = document.createElement('div');
+    el.className = 'cell-console';
+    el.innerHTML = '<pre></pre>';
+    c.appendChild(el);
+  }
+});
+
+function esc(s) {
+  return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
+</script>
+</body>
+</html>
