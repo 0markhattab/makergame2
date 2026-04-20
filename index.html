@@ -1,0 +1,1700 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Make Your Game Lab · v3 · Mr. Omar</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@500;700;800&family=Figtree:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+
+<script src="https://cdn.jsdelivr.net/pyodide/v0.26.2/full/pyodide.js"></script>
+
+<style>
+:root{
+  --bg:        #07070d;
+  --bg-2:      #0c0c16;
+  --surface:   #13131f;
+  --surface-2: #1b1b2b;
+  --line:      #262637;
+  --line-soft: #1c1c2c;
+  --text:      #f0eef6;
+  --muted:     #8c89a5;
+  --faint:     #555274;
+  --magenta:   #ff2d8a;
+  --cyan:      #00d4ff;
+  --lime:      #c8ff3c;
+  --amber:     #ffb33c;
+  --red:       #ff4a4a;
+  --ff-display:'Syne', system-ui, sans-serif;
+  --ff-body:   'Figtree', system-ui, sans-serif;
+  --ff-mono:   'JetBrains Mono', monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{
+  background:var(--bg);color:var(--text);
+  font-family:var(--ff-body);line-height:1.55;
+  min-height:100vh;-webkit-font-smoothing:antialiased;
+  background-image:
+    radial-gradient(circle 400px at 10% 5%,  rgba(255,45,138,0.08), transparent 60%),
+    radial-gradient(circle 500px at 90% 15%, rgba(0,212,255,0.06), transparent 60%);
+  background-attachment:fixed;
+}
+/* subtle noise */
+body::before{
+  content:"";position:fixed;inset:0;z-index:0;pointer-events:none;
+  opacity:.03;mix-blend-mode:overlay;
+  background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='100' height='100'><filter id='n'><feTurbulence baseFrequency='0.9'/></filter><rect width='100%25' height='100%25' filter='url(%23n)'/></svg>");
+}
+body > *{position:relative;z-index:1}
+
+/* ═══════ Loading ═══════ */
+#loading{
+  position:fixed;inset:0;z-index:10000;background:var(--bg);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:28px;
+  transition:opacity .4s;
+}
+#loading.hidden{opacity:0;pointer-events:none}
+.load-grid{
+  display:grid;grid-template-columns:repeat(3,1fr);gap:4px;
+}
+.load-grid div{
+  width:14px;height:14px;background:var(--magenta);
+  animation:loadGrid 1.2s ease infinite;
+}
+.load-grid div:nth-child(1){animation-delay:0s}
+.load-grid div:nth-child(2){animation-delay:.1s;background:var(--cyan)}
+.load-grid div:nth-child(3){animation-delay:.2s;background:var(--lime)}
+.load-grid div:nth-child(4){animation-delay:.3s;background:var(--cyan)}
+.load-grid div:nth-child(5){animation-delay:.4s;background:var(--lime)}
+.load-grid div:nth-child(6){animation-delay:.5s;background:var(--magenta)}
+.load-grid div:nth-child(7){animation-delay:.6s;background:var(--lime)}
+.load-grid div:nth-child(8){animation-delay:.7s;background:var(--magenta)}
+.load-grid div:nth-child(9){animation-delay:.8s;background:var(--cyan)}
+@keyframes loadGrid{
+  0%,100%{opacity:.15;transform:scale(.8)}
+  50%{opacity:1;transform:scale(1)}
+}
+#load-msg{font-family:var(--ff-mono);font-size:12px;color:var(--muted);letter-spacing:.1em}
+
+/* ═══════ Hero ═══════ */
+.hero{
+  max-width:1200px;margin:0 auto;
+  padding:84px 40px 56px;
+  position:relative;
+}
+.hero-row{
+  display:flex;gap:12px;align-items:center;
+  margin-bottom:28px;
+  font-family:var(--ff-mono);font-size:11px;
+  color:var(--muted);letter-spacing:.15em;text-transform:uppercase;
+}
+.hero-row .pip{
+  width:6px;height:6px;border-radius:50%;background:var(--lime);
+  box-shadow:0 0 10px var(--lime);
+  animation:pip 1.6s ease infinite;
+}
+@keyframes pip{
+  0%,100%{opacity:1}
+  50%{opacity:.3}
+}
+.hero-row span{color:var(--faint)}
+h1{
+  font-family:var(--ff-display);font-weight:800;
+  font-size:clamp(52px, 9vw, 108px);
+  line-height:.92;letter-spacing:-0.045em;
+  margin-bottom:24px;
+}
+h1 .row{display:block}
+h1 em{
+  font-style:italic;font-weight:500;
+  color:transparent;-webkit-text-stroke:1.5px var(--magenta);
+}
+h1 .cyan{color:var(--cyan)}
+h1 .v3{
+  font-size:.4em;color:var(--lime);
+  font-style:italic;font-weight:500;
+  letter-spacing:-.02em;margin-left:12px;
+  vertical-align:super;
+}
+.hero-sub{
+  font-size:19px;color:var(--muted);max-width:640px;
+  border-left:2px solid var(--magenta);padding-left:20px;
+}
+.hero-meta{
+  display:flex;gap:32px;flex-wrap:wrap;margin-top:36px;
+  padding-top:24px;border-top:1px solid var(--line);
+}
+.hero-meta div{
+  font-family:var(--ff-mono);font-size:11px;color:var(--faint);
+  letter-spacing:.1em;text-transform:uppercase;
+}
+.hero-meta b{color:var(--text);font-weight:500}
+
+/* ═══════ Nav ═══════ */
+.nav{
+  max-width:1200px;margin:0 auto;
+  padding:24px 40px;
+  display:grid;grid-template-columns:repeat(3,1fr);gap:12px;
+  border-top:1px solid var(--line-soft);
+  border-bottom:1px solid var(--line-soft);
+}
+.nav a{
+  display:block;padding:18px 20px;
+  background:var(--surface);border:1px solid var(--line);
+  text-decoration:none;color:var(--text);transition:all .2s;
+  position:relative;
+}
+.nav a::after{
+  content:"→";position:absolute;top:18px;right:18px;
+  color:var(--magenta);opacity:0;transition:opacity .2s;
+  font-family:var(--ff-mono);
+}
+.nav a:hover{border-color:var(--magenta);background:var(--surface-2)}
+.nav a:hover::after{opacity:1}
+.nav-num{
+  font-family:var(--ff-mono);font-size:11px;
+  color:var(--magenta);letter-spacing:.1em;
+}
+.nav-title{
+  font-family:var(--ff-display);font-weight:700;font-size:18px;
+  margin-top:4px;letter-spacing:-0.02em;
+}
+.nav-desc{font-size:13px;color:var(--muted);margin-top:3px}
+
+/* ═══════ API Reference ═══════ */
+.api-ref{
+  max-width:1200px;margin:0 auto;
+  padding:28px 40px;
+  border-bottom:1px solid var(--line-soft);
+}
+.api-ref summary{
+  cursor:pointer;
+  font-family:var(--ff-display);font-weight:700;font-size:17px;
+  padding:8px 0;list-style:none;
+  display:flex;align-items:center;gap:12px;
+}
+.api-ref summary::-webkit-details-marker{display:none}
+.api-ref summary::before{
+  content:"+";color:var(--cyan);font-family:var(--ff-mono);
+  font-size:20px;font-weight:700;transition:transform .2s;
+  display:inline-block;width:16px;
+}
+.api-ref[open] summary::before{content:"−"}
+.api-ref summary span{
+  font-family:var(--ff-mono);font-size:11px;color:var(--faint);
+  margin-left:auto;letter-spacing:.1em;
+}
+.api-grid{
+  display:grid;grid-template-columns:repeat(auto-fit, minmax(270px, 1fr));
+  gap:14px;margin-top:18px;
+}
+.api-card{
+  background:var(--bg-2);border:1px solid var(--line);
+  padding:16px 18px;border-radius:2px;
+}
+.api-card h4{
+  font-family:var(--ff-mono);font-size:10px;color:var(--lime);
+  letter-spacing:.15em;text-transform:uppercase;margin-bottom:10px;
+}
+.api-card pre{
+  font-family:var(--ff-mono);font-size:12.5px;line-height:1.75;
+  color:var(--text);white-space:pre-wrap;
+}
+.api-card .k{color:var(--cyan)}
+.api-card .s{color:var(--amber)}
+.api-card .c{color:var(--faint);font-style:italic}
+
+/* ═══════ Chapter ═══════ */
+section.chapter{
+  max-width:1200px;margin:0 auto;
+  padding:72px 40px 56px;
+  border-bottom:1px solid var(--line-soft);
+  scroll-margin-top:20px;
+}
+.ch-head{
+  display:flex;align-items:baseline;gap:24px;flex-wrap:wrap;
+  margin-bottom:10px;padding-bottom:18px;
+  border-bottom:1px dashed var(--line);
+}
+.ch-num{
+  font-family:var(--ff-display);font-weight:800;font-size:72px;
+  color:transparent;-webkit-text-stroke:1.5px var(--cyan);
+  line-height:.85;letter-spacing:-.04em;
+}
+.ch-title{
+  font-family:var(--ff-display);font-weight:700;
+  font-size:clamp(28px, 4.5vw, 44px);
+  letter-spacing:-0.025em;
+}
+.ch-tag{
+  font-family:var(--ff-mono);font-size:11px;color:var(--cyan);
+  margin-left:auto;padding:6px 12px;
+  background:rgba(0,212,255,.06);border:1px solid rgba(0,212,255,.25);
+  letter-spacing:.06em;
+}
+
+/* ═══ Learn ═══ */
+.learn{
+  padding:24px 30px;margin:22px 0 14px;
+  background:rgba(0,212,255,.04);
+  border-left:3px solid var(--cyan);
+}
+.learn h3{
+  font-family:var(--ff-mono);font-size:10px;color:var(--cyan);
+  letter-spacing:.2em;margin-bottom:14px;text-transform:uppercase;
+}
+.learn p{margin-bottom:10px;color:#d9d7e8}
+.learn p:last-child{margin-bottom:0}
+.learn code{
+  font-family:var(--ff-mono);font-size:.88em;
+  background:rgba(0,212,255,.12);color:var(--lime);
+  padding:2px 6px;
+}
+.learn ul,.learn ol{margin:8px 0 10px 22px;color:#d9d7e8}
+.learn li{margin-bottom:6px}
+.learn pre.block{
+  background:rgba(0,212,255,.08);padding:12px 16px;margin:10px 0;
+  font-family:var(--ff-mono);font-size:12.5px;line-height:1.7;
+  color:#d9d7e8;white-space:pre-wrap;
+  border-left:2px solid var(--cyan);
+}
+.learn .tip{
+  margin-top:16px;padding:14px 16px;
+  background:rgba(255,179,60,.07);
+  border:1px dashed rgba(255,179,60,.3);
+  font-size:14px;color:var(--amber);
+}
+.learn .tip b{color:var(--text)}
+
+/* ═══ Challenge ═══ */
+.challenge{
+  padding:24px 30px;margin:28px 0 14px;
+  background:rgba(255,45,138,.04);
+  border-left:3px solid var(--magenta);
+}
+.challenge h3{
+  font-family:var(--ff-mono);font-size:10px;color:var(--magenta);
+  letter-spacing:.2em;margin-bottom:12px;text-transform:uppercase;
+}
+.challenge h4{
+  font-family:var(--ff-display);font-weight:700;font-size:24px;
+  margin-bottom:12px;letter-spacing:-.02em;
+}
+.challenge p{color:#d9d7e8;margin-bottom:10px}
+.challenge ol,.challenge ul{margin:10px 0 0 22px;color:#d9d7e8}
+.challenge li{margin-bottom:8px}
+.challenge li b{color:var(--lime)}
+.challenge .bonus{
+  margin-top:16px;padding:14px 16px;
+  background:rgba(200,255,60,.06);
+  border:1px dashed rgba(200,255,60,.3);
+  font-size:14px;color:var(--lime);
+}
+.challenge .bonus b{color:var(--text)}
+
+/* ═══════ Cell ═══════ */
+.cell{
+  background:var(--bg-2);border:1px solid var(--line);
+  overflow:hidden;margin:14px 0 36px;
+}
+.cell-head{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:12px 18px;
+  background:var(--surface);border-bottom:1px solid var(--line);
+}
+.cell-label{
+  display:flex;align-items:center;gap:10px;
+  font-family:var(--ff-mono);font-size:11px;
+  color:var(--muted);letter-spacing:.1em;text-transform:uppercase;
+}
+.dot{
+  width:8px;height:8px;border-radius:50%;flex-shrink:0;
+  background:var(--cyan);box-shadow:0 0 10px var(--cyan);
+}
+.cell.challenge-cell .dot{background:var(--magenta);box-shadow:0 0 10px var(--magenta)}
+.cell-controls{display:flex;gap:8px}
+.cell-btn{
+  font-family:var(--ff-mono);font-size:11px;font-weight:600;
+  background:transparent;color:var(--muted);
+  border:1px solid var(--line);padding:7px 12px;
+  cursor:pointer;letter-spacing:.06em;text-transform:uppercase;
+  transition:all .15s;
+}
+.cell-btn:hover{color:var(--text);border-color:var(--text)}
+.cell-btn.stop{color:var(--amber);border-color:rgba(255,179,60,.4)}
+.cell-btn.stop:hover{background:var(--amber);color:var(--bg)}
+.cell-btn.run{color:var(--lime);border-color:rgba(200,255,60,.4)}
+.cell-btn.run:hover{background:var(--lime);color:var(--bg)}
+.cell-btn.run.running{opacity:.5;cursor:wait}
+.cell-btn:disabled{opacity:.4;cursor:not-allowed}
+
+.cell-body{
+  display:grid;grid-template-columns:1.05fr 1fr;min-height:400px;
+}
+@media (max-width:960px){.cell-body{grid-template-columns:1fr}}
+
+.code-editor{
+  background:transparent;color:var(--text);
+  border:0;outline:0;resize:none;
+  font-family:var(--ff-mono);font-size:13px;line-height:1.7;
+  padding:18px 22px;tab-size:4;
+  white-space:pre;overflow:auto;
+  min-height:400px;width:100%;
+  border-right:1px solid var(--line);
+}
+@media (max-width:960px){
+  .code-editor{border-right:none;border-bottom:1px solid var(--line);min-height:300px}
+}
+
+.canvas-wrap{
+  background:#030308;position:relative;
+  display:flex;align-items:center;justify-content:center;
+  padding:18px;
+}
+canvas.game-canvas{
+  background:#000;max-width:100%;height:auto;
+  box-shadow:0 0 40px rgba(255,45,138,0.12);
+  display:block;
+}
+.canvas-overlay{
+  position:absolute;inset:0;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;
+  background:rgba(3,3,8,0.88);backdrop-filter:blur(3px);
+  pointer-events:none;transition:opacity .3s;
+  font-family:var(--ff-mono);font-size:11px;color:var(--muted);
+  letter-spacing:.15em;text-transform:uppercase;
+}
+.canvas-overlay.hidden{opacity:0}
+.canvas-overlay .glyph{
+  font-family:var(--ff-display);font-size:48px;font-weight:800;
+  color:var(--lime);
+  text-shadow:0 0 24px rgba(200,255,60,.4);
+  animation:glyph 1.8s ease infinite;
+}
+@keyframes glyph{
+  0%,100%{opacity:1;transform:scale(1)}
+  50%{opacity:.6;transform:scale(.94)}
+}
+
+.cell-console{
+  padding:12px 18px;background:#030308;
+  border-top:1px solid var(--line);
+  font-family:var(--ff-mono);font-size:12px;
+  max-height:160px;overflow:auto;display:none;
+}
+.cell-console.visible{display:block}
+.cell-console pre{color:#c8ffdc;white-space:pre-wrap}
+.cell-console .err{color:#ff6d6d}
+
+/* ═══════ Footer ═══════ */
+footer{
+  max-width:1200px;margin:0 auto;
+  padding:64px 40px 72px;text-align:center;
+  font-family:var(--ff-mono);font-size:11px;
+  color:var(--faint);letter-spacing:.1em;line-height:2.2;
+}
+footer b{color:var(--muted);font-weight:500}
+footer a{color:var(--magenta);text-decoration:none}
+
+@media(max-width:720px){
+  .hero{padding:52px 22px 36px}
+  .nav{grid-template-columns:1fr;padding:20px 22px}
+  section.chapter{padding:48px 22px 36px}
+  .ch-tag{margin-left:0}
+  .ch-num{font-size:48px}
+  .api-ref{padding:24px 22px}
+}
+</style>
+</head>
+
+<body>
+
+<!-- ═══ LOADING ═══ -->
+<div id="loading">
+  <div class="load-grid">
+    <div></div><div></div><div></div>
+    <div></div><div></div><div></div>
+    <div></div><div></div><div></div>
+  </div>
+  <div id="load-msg">INITIALIZING PYTHON RUNTIME...</div>
+</div>
+
+
+<!-- ═══ HERO ═══ -->
+<header class="hero">
+  <div class="hero-row">
+    <span class="pip"></span>
+    <span>8th Grade Coding</span>
+    <span>·</span>
+    <span>Austin Peace Academy</span>
+    <span>·</span>
+    <span>Spring 2026</span>
+  </div>
+  <h1>
+    <span class="row">Make <em>Your</em></span>
+    <span class="row"><span class="cyan">Game</span> Lab<span class="v3">/ v3</span></span>
+  </h1>
+  <p class="hero-sub">Two real games, one cinematic animation. Every line of Python you change shows up instantly on screen. Build, break, remix.</p>
+  <div class="hero-meta">
+    <div><b>3</b> Stations · <b>6</b> Cells</div>
+    <div>Runtime: <b>Pyodide</b></div>
+    <div>Graphics: <b>HTML Canvas</b></div>
+    <div>Installs: <b>Zero</b></div>
+  </div>
+</header>
+
+
+<!-- ═══ NAV ═══ -->
+<nav class="nav">
+  <a href="#s1"><div class="nav-num">§ 01</div><div class="nav-title">Cosmic Orbits</div><div class="nav-desc">Animation &amp; particle systems</div></a>
+  <a href="#s2"><div class="nav-num">§ 02</div><div class="nav-title">Endless Runner</div><div class="nav-desc">Parallax world, physics, coins</div></a>
+  <a href="#s3"><div class="nav-num">§ 03</div><div class="nav-title">Space Commander</div><div class="nav-desc">Shooter with enemy AI &amp; VFX</div></a>
+</nav>
+
+
+<!-- ═══ API REFERENCE ═══ -->
+<details class="api-ref" open>
+  <summary>Canvas API Reference <span>Keep this open while you code</span></summary>
+  <div class="api-grid">
+    <div class="api-card">
+      <h4>Setup</h4>
+<pre><span class="k">canvas</span>(<span class="s">width</span>, <span class="s">height</span>)
+<span class="k">background</span>(<span class="s">color</span>)
+<span class="c"># color = "red", "#ff00aa",</span>
+<span class="c"># or "rgba(0,0,0,0.1)" for trails</span></pre>
+    </div>
+    <div class="api-card">
+      <h4>Shapes</h4>
+<pre><span class="k">circle</span>(<span class="s">x</span>, <span class="s">y</span>, <span class="s">r</span>, <span class="s">color</span>)
+<span class="k">rect</span>(<span class="s">x</span>, <span class="s">y</span>, <span class="s">w</span>, <span class="s">h</span>, <span class="s">color</span>)
+<span class="k">line</span>(<span class="s">x1</span>,<span class="s">y1</span>,<span class="s">x2</span>,<span class="s">y2</span>, <span class="s">color</span>)
+<span class="k">triangle</span>(<span class="s">x1</span>,<span class="s">y1</span>,<span class="s">x2</span>,<span class="s">y2</span>,<span class="s">x3</span>,<span class="s">y3</span>,<span class="s">c</span>)</pre>
+    </div>
+    <div class="api-card">
+      <h4>Text &amp; Emoji</h4>
+<pre><span class="k">text</span>(<span class="s">"Hi"</span>, <span class="s">x</span>, <span class="s">y</span>, <span class="s">color</span>, <span class="s">size</span>)
+<span class="k">emoji</span>(<span class="s">"🚀"</span>, <span class="s">x</span>, <span class="s">y</span>, <span class="s">size</span>)</pre>
+    </div>
+    <div class="api-card">
+      <h4>Animation</h4>
+<pre><span class="k">def</span> <span class="k">draw</span>(<span class="s">frame</span>):
+    <span class="k">background</span>(<span class="s">"black"</span>)
+    ...
+<span class="k">run</span>(<span class="s">draw</span>)  <span class="c"># 60 fps loop</span></pre>
+    </div>
+    <div class="api-card">
+      <h4>Input</h4>
+<pre><span class="k">is_pressed</span>(<span class="s">"left"</span>)
+<span class="k">is_pressed</span>(<span class="s">"right"</span>)
+<span class="k">is_pressed</span>(<span class="s">"up"</span>) <span class="c"># / "down"</span>
+<span class="k">is_pressed</span>(<span class="s">"space"</span>)
+<span class="k">is_pressed</span>(<span class="s">"r"</span>) <span class="c"># any letter</span></pre>
+    </div>
+    <div class="api-card">
+      <h4>Helpers</h4>
+<pre><span class="k">distance</span>(<span class="s">x1</span>,<span class="s">y1</span>,<span class="s">x2</span>,<span class="s">y2</span>)
+<span class="k">random_color</span>()
+<span class="c"># also available:</span>
+<span class="k">math</span>.<span class="k">sin</span>(<span class="s">x</span>), <span class="k">math</span>.<span class="k">cos</span>(<span class="s">x</span>)
+<span class="k">random</span>.<span class="k">randint</span>(<span class="s">a</span>,<span class="s">b</span>)</pre>
+    </div>
+  </div>
+</details>
+
+
+<!-- ══════════════════════════════════════════════════════════ -->
+<!-- §1 — COSMIC ORBITS                                          -->
+<!-- ══════════════════════════════════════════════════════════ -->
+<section class="chapter" id="s1">
+  <div class="ch-head">
+    <div class="ch-num">01</div>
+    <div class="ch-title">Cosmic Orbits</div>
+    <div class="ch-tag">particles · trigonometry · color</div>
+  </div>
+
+  <div class="learn">
+    <h3>Learn</h3>
+    <p>This is how professional animations work: a list of objects, each with its own state (position, speed, color). Every frame, you update each object and redraw.</p>
+    <p>Two tricks here:</p>
+    <ul>
+      <li><b>Circular motion</b> uses trig: <code>x = cx + cos(angle) · radius</code>, <code>y = cy + sin(angle) · radius</code>. Increase the angle each frame → orbit.</li>
+      <li><b>Trails</b> come from NOT fully clearing the screen. <code>background("rgba(5,2,20,0.1)")</code> only dims old pixels a bit — motion leaves a ghost.</li>
+    </ul>
+    <p>Colors can use <b>HSL</b>: <code>f"hsl({hue}, 80%, 60%)"</code>. Change the hue over time → a smooth rainbow.</p>
+    <div class="tip"><b>Watch the example:</b> 80 particles orbit a pulsing sun. Background stars twinkle. Every particle has its own color that slowly cycles through the rainbow.</div>
+  </div>
+
+  <div class="cell">
+    <div class="cell-head">
+      <span class="cell-label"><span class="dot"></span>EXAMPLE · Particle Galaxy</span>
+      <div class="cell-controls">
+        <button class="cell-btn stop" data-action="stop">■ Stop</button>
+        <button class="cell-btn" data-action="reset">Reset</button>
+        <button class="cell-btn run" data-action="run">▶ Run</button>
+      </div>
+    </div>
+    <div class="cell-body">
+<textarea class="code-editor" spellcheck="false">import math
+import random as r
+
+canvas(600, 400)
+
+# ─── Build 80 orbiting particles ───
+particles = []
+for i in range(80):
+    particles.append({
+        "angle":    r.uniform(0, math.pi * 2),
+        "radius":   r.uniform(40, 180),
+        "speed":    r.uniform(-0.03, 0.03),
+        "size":     r.uniform(1.5, 4),
+        "hue":      r.uniform(0, 360),
+        "squish":   r.uniform(0.4, 1.0),   # elliptical orbits
+    })
+
+# ─── Background stars (twinkle) ───
+bg_stars = []
+for i in range(70):
+    bg_stars.append({
+        "x": r.uniform(0, 600),
+        "y": r.uniform(0, 400),
+        "size": r.uniform(0.5, 1.8),
+        "phase": r.uniform(0, 10),
+    })
+
+def draw(frame):
+    # Dim previous frame slightly → leaves trails
+    background("rgba(5, 2, 20, 0.12)")
+    
+    # Twinkling background stars
+    for s in bg_stars:
+        twinkle = 0.4 + math.sin(frame * 0.05 + s["phase"]) * 0.4
+        color = f"rgba(255, 255, 255, {twinkle})"
+        circle(s["x"], s["y"], s["size"], color)
+    
+    # Pulsing central sun (three glow rings + core)
+    pulse = math.sin(frame * 0.04) * 6
+    circle(300, 200, 70 + pulse, "rgba(255, 160, 80, 0.08)")
+    circle(300, 200, 45 + pulse, "rgba(255, 180, 100, 0.15)")
+    circle(300, 200, 25 + pulse, "rgba(255, 210, 140, 0.35)")
+    circle(300, 200, 14, "#ffdda0")
+    
+    # Orbiting rainbow particles
+    for p in particles:
+        p["angle"] += p["speed"]
+        x = 300 + math.cos(p["angle"]) * p["radius"]
+        y = 200 + math.sin(p["angle"]) * p["radius"] * p["squish"]
+        
+        # Each particle's color shifts over time
+        hue = (frame * 0.8 + p["hue"]) % 360
+        color = f"hsl({hue}, 85%, 65%)"
+        
+        circle(x, y, p["size"], color)
+    
+    # Title
+    text("COSMIC ORBITS", 220, 30, "rgba(255,255,255,0.3)", 16)
+
+run(draw)
+</textarea>
+      <div class="canvas-wrap">
+        <canvas class="game-canvas" width="600" height="400"></canvas>
+        <div class="canvas-overlay"><div class="glyph">▶</div>CLICK RUN</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="challenge">
+    <h3>Your Turn</h3>
+    <h4>Design Your Own Animation</h4>
+    <p>Don't start from scratch — <b>copy the example code</b> into the cell below, then make these changes:</p>
+    <ol>
+      <li><b>Particle count</b> — change <code>range(80)</code> to something wild: 20, 200, 500. Watch how it changes the feel.</li>
+      <li><b>Motion style</b> — change the orbit radii and speeds. Try <code>r.uniform(150, 250)</code> for a ring, or <code>r.uniform(-0.15, 0.15)</code> for fast chaos.</li>
+      <li><b>Moving center</b> — instead of always <code>300, 200</code>, make the center move: <code>cx = 300 + math.sin(frame * 0.02) * 100</code>.</li>
+      <li><b>Swap shapes</b> — replace <code>circle(x, y, p["size"], color)</code> with <code>emoji("✨", x, y, int(p["size"] * 4))</code> or <code>"⭐"</code> or <code>"💎"</code>.</li>
+      <li><b>New palette</b> — change the HSL formula. For blue-purple-pink only: <code>hsl = 200 + (frame + p["hue"]) % 160</code>.</li>
+    </ol>
+    <div class="bonus"><b>Bonus:</b> Add a second ring of particles orbiting in the opposite direction. Or make particles grow/shrink using <code>p["size"] = 2 + math.sin(frame * 0.05 + p["hue"]) * 3</code>.</div>
+  </div>
+
+  <div class="cell challenge-cell">
+    <div class="cell-head">
+      <span class="cell-label"><span class="dot"></span>YOUR CODE · Custom Animation</span>
+      <div class="cell-controls">
+        <button class="cell-btn stop" data-action="stop">■ Stop</button>
+        <button class="cell-btn" data-action="reset">Reset</button>
+        <button class="cell-btn run" data-action="run">▶ Run</button>
+      </div>
+    </div>
+    <div class="cell-body">
+<textarea class="code-editor" spellcheck="false">import math
+import random as r
+
+canvas(600, 400)
+
+# TODO 1 — Try changing 80 to 200 or 500!
+particles = []
+for i in range(80):
+    particles.append({
+        "angle":  r.uniform(0, math.pi * 2),
+        "radius": r.uniform(40, 180),     # TODO 2 — try (150, 250) for a ring
+        "speed":  r.uniform(-0.03, 0.03), # TODO 2 — try (-0.15, 0.15)
+        "size":   r.uniform(1.5, 4),
+        "hue":    r.uniform(0, 360),
+        "squish": r.uniform(0.4, 1.0),
+    })
+
+def draw(frame):
+    background("rgba(5, 2, 20, 0.12)")
+    
+    # TODO 3 — Make the center MOVE!
+    cx = 300                              # try: 300 + math.sin(frame * 0.02) * 100
+    cy = 200                              # try: 200 + math.cos(frame * 0.03) * 50
+    
+    # Central pulsing sun
+    pulse = math.sin(frame * 0.04) * 6
+    circle(cx, cy, 45 + pulse, "rgba(255, 180, 100, 0.15)")
+    circle(cx, cy, 14, "#ffdda0")
+    
+    # Orbiting particles
+    for p in particles:
+        p["angle"] += p["speed"]
+        x = cx + math.cos(p["angle"]) * p["radius"]
+        y = cy + math.sin(p["angle"]) * p["radius"] * p["squish"]
+        
+        # TODO 5 — try a custom hue formula
+        hue = (frame * 0.8 + p["hue"]) % 360
+        color = f"hsl({hue}, 85%, 65%)"
+        
+        # TODO 4 — swap for emoji!
+        circle(x, y, p["size"], color)
+        # emoji("✨", x, y, int(p["size"] * 4))
+
+run(draw)
+</textarea>
+      <div class="canvas-wrap">
+        <canvas class="game-canvas" width="600" height="400"></canvas>
+        <div class="canvas-overlay"><div class="glyph">▶</div>CLICK RUN</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+<!-- ══════════════════════════════════════════════════════════ -->
+<!-- §2 — ENDLESS RUNNER                                         -->
+<!-- ══════════════════════════════════════════════════════════ -->
+<section class="chapter" id="s2">
+  <div class="ch-head">
+    <div class="ch-num">02</div>
+    <div class="ch-title">Endless Runner</div>
+    <div class="ch-tag">parallax · physics · collision</div>
+  </div>
+
+  <div class="learn">
+    <h3>Learn</h3>
+    <p>This is a <b>full game</b>. Read through the code carefully — every piece teaches a real game dev technique.</p>
+    <p><b>Parallax</b>: faraway things (mountains) scroll slow, closer things (trees) scroll fast. That gives depth.</p>
+    <p><b>Jump physics</b>: <code>vy</code> is vertical speed. Gravity adds to <code>vy</code> each frame. <code>vy</code> adds to <code>y</code>. When SPACE pressed and on ground, set <code>vy = -13</code> (big upward kick).</p>
+    <p><b>Object pools</b>: obstacles and coins live in lists. We <b>add</b> when spawning, <b>remove</b> when they scroll off-screen. This scales to hundreds of objects without slowing down.</p>
+    <div class="tip"><b>Controls:</b> SPACE to jump · R to restart after game over. Click the canvas first so keyboard input reaches the game.</div>
+  </div>
+
+  <div class="cell">
+    <div class="cell-head">
+      <span class="cell-label"><span class="dot"></span>EXAMPLE · Full Game</span>
+      <div class="cell-controls">
+        <button class="cell-btn stop" data-action="stop">■ Stop</button>
+        <button class="cell-btn" data-action="reset">Reset</button>
+        <button class="cell-btn run" data-action="run">▶ Run</button>
+      </div>
+    </div>
+    <div class="cell-body">
+<textarea class="code-editor" spellcheck="false">import math
+import random as r
+
+canvas(600, 400)
+
+# ═══ Player state ═══
+player_x = 100
+player_y = 320
+vy = 0
+on_ground = True
+GROUND_Y = 320
+
+# ═══ World state ═══
+world_speed = 5
+obstacles = []
+coins = []
+particles = []
+score = 0
+coins_got = 0
+game_over = False
+travel = 0
+spawn_t = 0
+
+# ═══ Parallax layers ═══
+clouds = [{"x": r.uniform(0, 600), "y": r.uniform(20, 110),
+           "s": r.uniform(25, 50), "v": r.uniform(0.3, 1.0)} for _ in range(5)]
+trees = [{"x": i * 140 + r.uniform(0, 80), "s": r.uniform(25, 45)} for i in range(7)]
+mtn_offset = 0
+
+def reset_game():
+    global player_y, vy, on_ground, world_speed, score, coins_got, game_over, travel, spawn_t
+    player_y = GROUND_Y; vy = 0; on_ground = True
+    world_speed = 5; score = 0; coins_got = 0
+    game_over = False; travel = 0; spawn_t = 0
+    obstacles.clear(); coins.clear(); particles.clear()
+
+def draw(frame):
+    global player_y, vy, on_ground, world_speed, score, coins_got
+    global game_over, travel, spawn_t, mtn_offset
+    
+    # ─── SKY GRADIENT (faked by 2 rects) ───
+    background("#1a1842")
+    rect(0, 0, 600, 200, "#1a1842")
+    rect(0, 200, 600, 160, "#2d2260")
+    
+    # ─── Parallax mountains (slow) ───
+    mtn_offset -= world_speed * 0.15
+    if mtn_offset < -300: mtn_offset += 300
+    for i in range(-1, 3):
+        x = mtn_offset + i * 300
+        triangle(x, 360, x + 150, 210, x + 300, 360, "#3a2e6e")
+        triangle(x + 100, 360, x + 230, 240, x + 350, 360, "#4d3e88")
+    
+    # ─── Clouds (slower than speed) ───
+    for c in clouds:
+        c["x"] -= c["v"]
+        if c["x"] < -c["s"] * 2:
+            c["x"] = 650; c["y"] = r.uniform(20, 110); c["s"] = r.uniform(25, 50)
+        circle(c["x"], c["y"], c["s"], "rgba(255,220,240,0.3)")
+        circle(c["x"] + c["s"]*0.6, c["y"] + 4, c["s"]*0.7, "rgba(255,220,240,0.25)")
+    
+    # ─── Ground ───
+    rect(0, 360, 600, 40, "#2a1a0a")
+    rect(0, 358, 600, 3, "#c8a060")
+    
+    # ─── Trees (fast parallax) ───
+    for t in trees:
+        t["x"] -= world_speed * 0.5
+        if t["x"] < -30: t["x"] = 620 + r.uniform(0, 80); t["s"] = r.uniform(25, 45)
+        rect(t["x"] - 3, 325, 6, 35, "#1a0f05")
+        circle(t["x"], 318, t["s"] * 0.3, "#2a5a3a")
+    
+    if not game_over:
+        # ─── Jump ───
+        if is_pressed("space") and on_ground:
+            vy = -13; on_ground = False
+            for _ in range(10):
+                particles.append({"x": player_x, "y": player_y + 20,
+                    "vx": r.uniform(-2.5, 2.5), "vy": r.uniform(-3, 0.5),
+                    "life": 22, "color": "#ffcc66"})
+        
+        # ─── Physics ───
+        vy += 0.7; player_y += vy
+        if player_y >= GROUND_Y:
+            if not on_ground:
+                for _ in range(6):
+                    particles.append({"x": player_x, "y": GROUND_Y + 20,
+                        "vx": r.uniform(-3, 3), "vy": r.uniform(-2, -0.5),
+                        "life": 14, "color": "#c8a060"})
+            player_y = GROUND_Y; vy = 0; on_ground = True
+        
+        # ─── Running dust trail ───
+        if on_ground and frame % 4 == 0:
+            particles.append({"x": player_x - 18, "y": player_y + 20,
+                "vx": r.uniform(-2.5, -1), "vy": r.uniform(-1.2, -0.2),
+                "life": 12, "color": "rgba(200,170,120,0.6)"})
+        
+        # ─── Spawn obstacles / coins ───
+        spawn_t += 1
+        spawn_gap = max(40, 80 - travel // 300)
+        if spawn_t > spawn_gap:
+            spawn_t = 0
+            if r.random() < 0.3:
+                coins.append({"x": 650, "y": r.choice([240, 210, 180]), "got": False})
+            else:
+                obstacles.append({"x": 650, "y": 305, "w": 22, "h": 50})
+        
+        # ─── Move obstacles, check collision ───
+        for o in obstacles: o["x"] -= world_speed
+        for o in obstacles:
+            if (player_x + 18 > o["x"] and player_x - 18 < o["x"] + o["w"]
+                    and player_y + 20 > o["y"]):
+                game_over = True
+                for _ in range(30):
+                    particles.append({"x": player_x, "y": player_y,
+                        "vx": r.uniform(-5, 5), "vy": r.uniform(-6, 2),
+                        "life": 30, "color": r.choice(["#ff4444","#ffaa00","#ffff66"])})
+        obstacles[:] = [o for o in obstacles if o["x"] > -40]
+        
+        # ─── Move coins, check pickup ───
+        for c in coins: c["x"] -= world_speed
+        for c in coins:
+            if (not c["got"]
+                and distance(player_x, player_y, c["x"], c["y"]) < 26):
+                c["got"] = True; coins_got += 1; score += 50
+                for _ in range(8):
+                    particles.append({"x": c["x"], "y": c["y"],
+                        "vx": r.uniform(-3, 3), "vy": r.uniform(-3, 0),
+                        "life": 18, "color": "#ffdd44"})
+        coins[:] = [c for c in coins if c["x"] > -40 and not c["got"]]
+        
+        # ─── Difficulty ramp ───
+        travel += world_speed
+        world_speed = 5 + min(5, travel / 400)
+        score += 1
+    
+    # ─── Draw particles ───
+    for p in particles:
+        p["x"] += p["vx"]; p["y"] += p["vy"]; p["vy"] += 0.18
+        p["life"] -= 1
+        size = max(1, p["life"] / 6)
+        circle(p["x"], p["y"], size, p["color"])
+    particles[:] = [p for p in particles if p["life"] > 0]
+    
+    # ─── Draw obstacles (spiky cactus) ───
+    for o in obstacles:
+        rect(o["x"] + 8, o["y"], 6, o["h"], "#5a8a3a")
+        rect(o["x"], o["y"] + 8, 8, 18, "#5a8a3a")
+        rect(o["x"] + 14, o["y"] + 14, 8, 16, "#5a8a3a")
+        rect(o["x"] + 6, o["y"] - 4, 10, 6, "#d77")
+    
+    # ─── Draw coins (spinning) ───
+    for c in coins:
+        w = abs(math.sin(frame * 0.2)) * 16 + 4
+        rect(c["x"] - w/2, c["y"] - 9, w, 18, "#ffdd44")
+        rect(c["x"] - w/4, c["y"] - 6, w/2, 12, "#ffffaa")
+    
+    # ─── Draw player (squishes when airborne) ───
+    squish = 50 if on_ground else 44
+    emoji("🐸", player_x, player_y, squish)
+    
+    # ─── HUD ───
+    text("SCORE " + str(score), 12, 28, "white", 18)
+    text("🪙 " + str(coins_got), 500, 28, "#ffdd44", 18)
+    text("SPEED x" + str(round(world_speed, 1)), 12, 54, "#88ccff", 12)
+    
+    # ─── Game over screen ───
+    if game_over:
+        background("rgba(0, 0, 0, 0.6)")
+        text("GAME OVER", 180, 180, "#ff4444", 44)
+        text("Final Score: " + str(score), 210, 220, "white", 18)
+        text("🪙 Coins: " + str(coins_got), 235, 248, "#ffdd44", 16)
+        text("Press R to restart", 210, 290, "#888", 14)
+        if is_pressed("r"):
+            reset_game()
+
+run(draw)
+</textarea>
+      <div class="canvas-wrap">
+        <canvas class="game-canvas" width="600" height="400"></canvas>
+        <div class="canvas-overlay"><div class="glyph">▶</div>CLICK RUN · THEN SPACE TO JUMP</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="challenge">
+    <h3>Your Turn</h3>
+    <h4>Make It Your Own World</h4>
+    <p>Copy the example into the cell below, then ship these upgrades:</p>
+    <ol>
+      <li><b>Reskin the world</b> — swap the 🐸 emoji to your favorite character. Change sky/mountain/ground colors to match (underwater? space? candyland?).</li>
+      <li><b>Tune the physics</b> — make the game floatier (<code>vy = -18</code>, <code>gravity = 0.4</code>) or snappier (<code>vy = -10</code>, <code>gravity = 1.0</code>). Find the feel you like.</li>
+      <li><b>Add a power-up</b> — add a new item type (rocket 🚀, star ⭐, lightning ⚡) that gives +200 points when caught. Hint: copy the coin-spawn and coin-check logic, change the visuals and reward.</li>
+      <li><b>Harder over time</b> — make it so every 500 points, the spawn rate doubles. Find the <code>spawn_gap</code> line and add a bigger drop.</li>
+      <li><b>High score banner</b> — when score passes 1000, show "🏆 1000 CLUB!" on screen for a few frames.</li>
+    </ol>
+    <div class="bonus"><b>Bonus:</b> Add a <b>double jump</b> — track how many jumps the player has used, reset to 0 when landing. Or make the background color shift through the day/night cycle based on <code>frame</code>.</div>
+  </div>
+
+  <div class="cell challenge-cell">
+    <div class="cell-head">
+      <span class="cell-label"><span class="dot"></span>YOUR CODE · Remix the Runner</span>
+      <div class="cell-controls">
+        <button class="cell-btn stop" data-action="stop">■ Stop</button>
+        <button class="cell-btn" data-action="reset">Reset</button>
+        <button class="cell-btn run" data-action="run">▶ Run</button>
+      </div>
+    </div>
+    <div class="cell-body">
+<textarea class="code-editor" spellcheck="false"># 📋 COPY THE EXAMPLE CODE HERE, THEN MAKE IT YOURS!
+#
+# Start by pasting the full example, then make these changes:
+#   1. Change the 🐸 emoji to your character
+#   2. Retheme colors (sky, mountains, ground)
+#   3. Tune the physics (gravity, jump power)
+#   4. Add a power-up item worth 200 points
+#   5. Add a "🏆 1000 CLUB!" banner when score hits 1000
+#
+# Here's a minimal starter to get you going:
+
+import math
+import random as r
+
+canvas(600, 400)
+
+player_x = 100
+player_y = 320
+vy = 0
+on_ground = True
+
+def draw(frame):
+    global player_y, vy, on_ground
+    background("#1a1842")
+    
+    # Ground
+    rect(0, 360, 600, 40, "#2a1a0a")
+    
+    # Jump
+    if is_pressed("space") and on_ground:
+        vy = -13
+        on_ground = False
+    
+    # Gravity
+    vy += 0.7
+    player_y += vy
+    if player_y >= 320:
+        player_y = 320
+        vy = 0
+        on_ground = True
+    
+    # TODO — Change this emoji to YOUR character
+    emoji("🐸", player_x, player_y, 50)
+    
+    text("Press SPACE to jump", 12, 28, "white", 16)
+
+run(draw)
+</textarea>
+      <div class="canvas-wrap">
+        <canvas class="game-canvas" width="600" height="400"></canvas>
+        <div class="canvas-overlay"><div class="glyph">▶</div>CLICK RUN</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+<!-- ══════════════════════════════════════════════════════════ -->
+<!-- §3 — SPACE COMMANDER                                        -->
+<!-- ══════════════════════════════════════════════════════════ -->
+<section class="chapter" id="s3">
+  <div class="ch-head">
+    <div class="ch-num">03</div>
+    <div class="ch-title">Space Commander</div>
+    <div class="ch-tag">AI · explosions · screen shake</div>
+  </div>
+
+  <div class="learn">
+    <h3>Learn</h3>
+    <p>A real arcade shooter. Three enemy types with <b>different AI</b>: Grunts fly straight, Zigzaggers weave, Divers hunt you. Your ship smoothly accelerates (not teleports). Hits cause <b>screen shake</b>.</p>
+    <p>Key pattern — <b>smooth movement</b>:</p>
+    <pre class="block">target_vx = 0
+if is_pressed("left"):  target_vx = -6
+if is_pressed("right"): target_vx = 6
+ship_vx = ship_vx * 0.7 + target_vx * 0.3  # easing
+ship_x += ship_vx</pre>
+    <p>That 70/30 blend means the ship slides instead of snapping — a small change that makes the controls feel pro.</p>
+    <p><b>Particle explosions</b>: when an enemy dies, spawn 20 tiny particles shooting in random directions, each with a short life. Every frame shrink them by life. Feels great, takes 5 lines.</p>
+    <div class="tip"><b>Controls:</b> ← → move · SPACE fire · R restart after game over.</div>
+  </div>
+
+  <div class="cell">
+    <div class="cell-head">
+      <span class="cell-label"><span class="dot"></span>EXAMPLE · Full Shooter</span>
+      <div class="cell-controls">
+        <button class="cell-btn stop" data-action="stop">■ Stop</button>
+        <button class="cell-btn" data-action="reset">Reset</button>
+        <button class="cell-btn run" data-action="run">▶ Run</button>
+      </div>
+    </div>
+    <div class="cell-body">
+<textarea class="code-editor" spellcheck="false">import math
+import random as r
+
+canvas(600, 500)
+
+# ═══ Ship ═══
+ship_x = 300
+ship_y = 450
+ship_vx = 0
+cooldown = 0
+
+# ═══ Object lists ═══
+bullets = []    # {x, y, vy}
+enemies = []    # {x, y, vy, hp, type, t, vx}
+particles = []  # {x, y, vx, vy, life, color}
+
+# ═══ Starfield (3-layer parallax) ═══
+stars = []
+for _ in range(25): stars.append({"x": r.uniform(0, 600), "y": r.uniform(0, 500), "v": 0.4, "s": 1})
+for _ in range(18): stars.append({"x": r.uniform(0, 600), "y": r.uniform(0, 500), "v": 1.0, "s": 1.5})
+for _ in range(10): stars.append({"x": r.uniform(0, 600), "y": r.uniform(0, 500), "v": 2.0, "s": 2.2})
+
+# ═══ Game state ═══
+score = 0
+lives = 3
+wave = 1
+spawn_t = 0
+shake = 0
+game_over = False
+
+def spawn_enemy():
+    t = r.choice(["grunt", "grunt", "zigzag", "diver"])
+    e = {"x": r.uniform(40, 560), "y": -30, "vx": 0, "vy": 1.6 + wave * 0.2,
+         "hp": 1, "type": t, "t": 0}
+    if t == "zigzag": e["vy"] = 1.3 + wave * 0.15
+    if t == "diver":  e["vy"] = 1.5; e["hp"] = 2
+    enemies.append(e)
+
+def explode(x, y, color, n=18):
+    for _ in range(n):
+        a = r.uniform(0, math.pi * 2); s = r.uniform(1, 5)
+        particles.append({"x": x, "y": y,
+            "vx": math.cos(a)*s, "vy": math.sin(a)*s,
+            "life": 28, "color": color})
+
+def reset_game():
+    global ship_x, ship_vx, score, lives, wave, spawn_t, shake, game_over, cooldown
+    ship_x = 300; ship_vx = 0; score = 0; lives = 3; wave = 1
+    spawn_t = 0; shake = 0; game_over = False; cooldown = 0
+    bullets.clear(); enemies.clear(); particles.clear()
+
+def draw(frame):
+    global ship_x, ship_vx, cooldown, score, lives, wave, spawn_t, shake, game_over
+    
+    # ─── Screen shake ───
+    ox = oy = 0
+    if shake > 0:
+        ox = r.uniform(-shake, shake); oy = r.uniform(-shake, shake)
+        shake *= 0.85
+    
+    background("#030316")
+    
+    # ─── Parallax stars ───
+    for s in stars:
+        s["y"] += s["v"]
+        if s["y"] > 510:
+            s["y"] = -5; s["x"] = r.uniform(0, 600)
+        circle(s["x"] + ox, s["y"] + oy, s["s"], "white")
+    
+    if not game_over:
+        # ─── Smooth ship movement ───
+        target = 0
+        if is_pressed("left"):  target = -6
+        if is_pressed("right"): target = 6
+        ship_vx = ship_vx * 0.7 + target * 0.3
+        ship_x += ship_vx
+        ship_x = max(28, min(572, ship_x))
+        
+        # ─── Fire ───
+        cooldown -= 1
+        if is_pressed("space") and cooldown <= 0:
+            bullets.append({"x": ship_x, "y": ship_y - 24, "vy": -11})
+            cooldown = 8
+            for _ in range(3):
+                particles.append({"x": ship_x, "y": ship_y - 24,
+                    "vx": r.uniform(-1, 1), "vy": r.uniform(-5, -2),
+                    "life": 7, "color": "cyan"})
+        
+        # ─── Bullets fly up ───
+        for b in bullets: b["y"] += b["vy"]
+        bullets[:] = [b for b in bullets if b["y"] > -12]
+        
+        # ─── Wave progression ───
+        if score >= wave * 500: wave += 1
+        
+        # ─── Spawn enemies ───
+        spawn_t += 1
+        if spawn_t > max(25, 75 - wave * 4):
+            spawn_t = 0; spawn_enemy()
+        
+        # ─── Enemy AI ───
+        for e in enemies:
+            e["t"] += 1
+            if e["type"] == "grunt":
+                e["y"] += e["vy"]
+            elif e["type"] == "zigzag":
+                e["x"] += math.sin(e["t"] * 0.05) * 2.5
+                e["y"] += e["vy"]
+            elif e["type"] == "diver":
+                if e["y"] < 140:
+                    e["y"] += e["vy"]
+                else:
+                    dx = ship_x - e["x"]; dy = ship_y - e["y"]
+                    d = max(1, math.sqrt(dx*dx + dy*dy))
+                    e["x"] += dx / d * 4
+                    e["y"] += dy / d * 4
+        
+        # ─── Bullet → enemy collision ───
+        new_bullets = []
+        for b in bullets:
+            hit = False
+            for e in enemies:
+                if distance(b["x"], b["y"], e["x"], e["y"]) < 22:
+                    e["hp"] -= 1; hit = True
+                    if e["hp"] <= 0:
+                        score += {"grunt": 100, "zigzag": 150, "diver": 250}[e["type"]]
+                        explode(e["x"], e["y"], "orange", 20)
+                    else:
+                        explode(e["x"], e["y"], "yellow", 6)
+                    break
+            if not hit: new_bullets.append(b)
+        bullets[:] = new_bullets
+        enemies[:] = [e for e in enemies if e["hp"] > 0 and e["y"] < 540]
+        
+        # ─── Enemy → player collision ───
+        for e in enemies:
+            if distance(e["x"], e["y"], ship_x, ship_y) < 26:
+                lives -= 1; e["hp"] = 0; shake = 18
+                explode(e["x"], e["y"], "red", 25)
+                if lives <= 0:
+                    game_over = True
+                    explode(ship_x, ship_y, "cyan", 40)
+                    shake = 25
+                break
+    
+    # ─── Draw particles ───
+    for p in particles:
+        p["x"] += p["vx"]; p["y"] += p["vy"]; p["life"] -= 1
+        size = max(1, p["life"] / 6)
+        circle(p["x"] + ox, p["y"] + oy, size, p["color"])
+    particles[:] = [p for p in particles if p["life"] > 0]
+    
+    # ─── Draw bullets ───
+    for b in bullets:
+        rect(b["x"] - 2 + ox, b["y"] + oy, 4, 14, "cyan")
+        circle(b["x"] + ox, b["y"] + oy, 3, "white")
+    
+    # ─── Draw enemies ───
+    for e in enemies:
+        if e["type"] == "grunt":   emoji("👾", e["x"] + ox, e["y"] + oy, 38)
+        elif e["type"] == "zigzag":emoji("🛸", e["x"] + ox, e["y"] + oy, 38)
+        else:                       emoji("👹", e["x"] + ox, e["y"] + oy, 42)
+    
+    # ─── Draw ship ───
+    if not game_over:
+        tilt = ship_vx * 1.5
+        # body
+        triangle(ship_x + ox,      ship_y - 22 + oy,
+                 ship_x - 18 + tilt + ox, ship_y + 14 + oy,
+                 ship_x + 18 + tilt + ox, ship_y + 14 + oy, "#00e0ff")
+        # cockpit
+        circle(ship_x + tilt * 0.5 + ox, ship_y - 2 + oy, 5, "white")
+        # engine flame
+        flame = 10 + (frame % 4) * 2
+        triangle(ship_x - 7 + ox, ship_y + 14 + oy,
+                 ship_x + ox,     ship_y + 14 + flame + oy,
+                 ship_x + 7 + ox, ship_y + 14 + oy, "#ffaa22")
+    
+    # ─── HUD ───
+    text("SCORE  " + str(score), 14, 28, "white", 18)
+    text("WAVE  " + str(wave), 270, 28, "#ffcc44", 18)
+    text("LIVES  " + "❤️" * max(0, lives), 420, 28, "red", 16)
+    
+    if game_over:
+        background("rgba(0, 0, 0, 0.65)")
+        text("MISSION FAILED", 140, 230, "#ff4444", 40)
+        text("Final Score: " + str(score), 220, 270, "white", 18)
+        text("Reached Wave " + str(wave), 230, 296, "#ffcc44", 15)
+        text("Press R to restart", 225, 340, "#888", 14)
+        if is_pressed("r"):
+            reset_game()
+
+run(draw)
+</textarea>
+      <div class="canvas-wrap">
+        <canvas class="game-canvas" width="600" height="500"></canvas>
+        <div class="canvas-overlay"><div class="glyph">▶</div>CLICK RUN · ← → SPACE</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="challenge">
+    <h3>Your Turn</h3>
+    <h4>Upgrade Your Fleet</h4>
+    <p>Copy the example into the cell below, then engineer these upgrades:</p>
+    <ol>
+      <li><b>New enemy type</b> — add a <code>"tank"</code> enemy with 5 HP, moves slow (<code>vy = 0.8</code>), worth 500 points. Use a different emoji like 🤖 or 👺. Hint: edit <code>spawn_enemy()</code> and add a new draw case.</li>
+      <li><b>Weapon upgrade</b> — change the shoot code to fire <b>three bullets</b> in a spread (one straight up, one slightly left, one slightly right). Add an <code>"vx"</code> field to bullets.</li>
+      <li><b>Power-up drop</b> — when an enemy dies, 10% chance to drop a ⚡ power-up that falls down. If caught, set <code>cooldown</code> reduction for 5 seconds (faster fire rate).</li>
+      <li><b>Boss wave</b> — every 5 waves, spawn ONE big boss (🐲) with 15 HP instead of regular enemies. Worth 2000 points.</li>
+      <li><b>New visuals</b> — change ship color, add a rainbow trail behind your ship (add a particle every frame), or make the background color shift based on wave number.</li>
+    </ol>
+    <div class="bonus"><b>Bonus:</b> Add a <b>shield</b> power-up (🛡️) that absorbs ONE hit. Add the shield visual as a glowing circle around your ship while active.</div>
+  </div>
+
+  <div class="cell challenge-cell">
+    <div class="cell-head">
+      <span class="cell-label"><span class="dot"></span>YOUR CODE · Upgraded Shooter</span>
+      <div class="cell-controls">
+        <button class="cell-btn stop" data-action="stop">■ Stop</button>
+        <button class="cell-btn" data-action="reset">Reset</button>
+        <button class="cell-btn run" data-action="run">▶ Run</button>
+      </div>
+    </div>
+    <div class="cell-body">
+<textarea class="code-editor" spellcheck="false"># 📋 COPY THE EXAMPLE FROM ABOVE, THEN UPGRADE IT!
+#
+# Suggested upgrades (do as many as you want):
+#   1. New "tank" enemy (5 HP, slow, 500 pts)
+#   2. Triple-shot weapon (three bullets in a spread)
+#   3. ⚡ power-up drops (faster fire rate)
+#   4. Boss wave every 5th wave (🐲 with 15 HP)
+#   5. Rainbow trail behind your ship
+#
+# Minimal starter:
+
+import math
+import random as r
+
+canvas(600, 500)
+
+ship_x = 300
+ship_vx = 0
+bullets = []
+cooldown = 0
+score = 0
+
+def draw(frame):
+    global ship_x, ship_vx, cooldown, score
+    
+    background("#030316")
+    
+    # Smooth movement
+    target = 0
+    if is_pressed("left"):  target = -6
+    if is_pressed("right"): target = 6
+    ship_vx = ship_vx * 0.7 + target * 0.3
+    ship_x += ship_vx
+    ship_x = max(28, min(572, ship_x))
+    
+    # Fire
+    cooldown -= 1
+    if is_pressed("space") and cooldown <= 0:
+        bullets.append({"x": ship_x, "y": 450, "vy": -11})
+        cooldown = 8
+    
+    # Move bullets
+    for b in bullets: b["y"] += b["vy"]
+    bullets[:] = [b for b in bullets if b["y"] > -12]
+    
+    # Draw bullets
+    for b in bullets:
+        rect(b["x"] - 2, b["y"], 4, 14, "cyan")
+    
+    # Draw ship
+    triangle(ship_x, 430, ship_x - 18, 470, ship_x + 18, 470, "#00e0ff")
+    
+    text("← → to move · SPACE to shoot", 140, 30, "white", 14)
+    text("Copy the full example here to unlock enemies & score!", 90, 490, "#888", 11)
+
+run(draw)
+</textarea>
+      <div class="canvas-wrap">
+        <canvas class="game-canvas" width="600" height="500"></canvas>
+        <div class="canvas-overlay"><div class="glyph">▶</div>CLICK RUN</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+<!-- ═══ FOOTER ═══ -->
+<footer>
+  <p><b>MAKE YOUR GAME LAB · v3</b></p>
+  <p style="margin-top:8px">Mr. Omar · Austin Peace Academy · Spring 2026</p>
+  <p style="margin-top:12px;font-size:10px">Python via <a href="https://pyodide.org" target="_blank">Pyodide</a> · Graphics via HTML5 Canvas</p>
+</footer>
+
+
+<!-- ═══════════════════════════════════════════════════════════ -->
+<!-- SCRIPTS                                                      -->
+<!-- ═══════════════════════════════════════════════════════════ -->
+<script>
+let pyodide = null;
+const originalCode = new WeakMap();
+
+// Active animation — only one cell runs at a time
+let activeAnim = null;   // { cellEl, proxy, rafId, frame }
+
+// Current draw target (set per-frame before calling the Python draw fn)
+let activeCanvas = null;
+let activeCtx = null;
+
+// Keyboard state (global)
+const keyState = {};
+
+/* ═══════ Keyboard tracking ═══════ */
+const keyAliases = {
+  'arrowleft':'left','arrowright':'right','arrowup':'up','arrowdown':'down',' ':'space'
+};
+document.addEventListener('keydown', (e) => {
+  const k = e.key.toLowerCase();
+  keyState[k] = true;
+  if (keyAliases[k]) keyState[keyAliases[k]] = true;
+  // Prevent page scroll when a game is running
+  const typing = ['INPUT','TEXTAREA'].includes(document.activeElement?.tagName);
+  if (activeAnim && !typing && (keyAliases[k] || k === 'r')) e.preventDefault();
+});
+document.addEventListener('keyup', (e) => {
+  const k = e.key.toLowerCase();
+  keyState[k] = false;
+  if (keyAliases[k]) keyState[keyAliases[k]] = false;
+});
+
+/* ═══════ JS-side game API (called from Python) ═══════ */
+window.__game = {
+  setCanvas(w, h) {
+    if (!activeCanvas) return;
+    activeCanvas.width = w; activeCanvas.height = h;
+    activeCtx = activeCanvas.getContext('2d');
+  },
+  background(color) {
+    if (!activeCtx) return;
+    activeCtx.fillStyle = color;
+    activeCtx.fillRect(0, 0, activeCanvas.width, activeCanvas.height);
+  },
+  circle(x, y, r, color) {
+    if (!activeCtx) return;
+    activeCtx.fillStyle = color;
+    activeCtx.beginPath();
+    activeCtx.arc(x, y, Math.max(0.1, r), 0, Math.PI * 2);
+    activeCtx.fill();
+  },
+  rect(x, y, w, h, color) {
+    if (!activeCtx) return;
+    activeCtx.fillStyle = color;
+    activeCtx.fillRect(x, y, w, h);
+  },
+  line(x1, y1, x2, y2, color, width) {
+    if (!activeCtx) return;
+    activeCtx.strokeStyle = color;
+    activeCtx.lineWidth = width || 2;
+    activeCtx.beginPath();
+    activeCtx.moveTo(x1, y1);
+    activeCtx.lineTo(x2, y2);
+    activeCtx.stroke();
+  },
+  triangle(x1, y1, x2, y2, x3, y3, color) {
+    if (!activeCtx) return;
+    activeCtx.fillStyle = color;
+    activeCtx.beginPath();
+    activeCtx.moveTo(x1, y1);
+    activeCtx.lineTo(x2, y2);
+    activeCtx.lineTo(x3, y3);
+    activeCtx.closePath();
+    activeCtx.fill();
+  },
+  text(msg, x, y, color, size) {
+    if (!activeCtx) return;
+    activeCtx.fillStyle = color;
+    activeCtx.font = `${size}px 'Figtree', 'DM Sans', sans-serif`;
+    activeCtx.textAlign = 'start';
+    activeCtx.textBaseline = 'alphabetic';
+    activeCtx.fillText(String(msg), x, y);
+  },
+  emoji(ch, x, y, size) {
+    if (!activeCtx) return;
+    activeCtx.font = `${size}px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif`;
+    activeCtx.textAlign = 'center';
+    activeCtx.textBaseline = 'middle';
+    activeCtx.fillText(String(ch), x, y);
+    activeCtx.textAlign = 'start';
+    activeCtx.textBaseline = 'alphabetic';
+  },
+  isPressed(key) { return !!keyState[String(key).toLowerCase()]; },
+  randomColor() {
+    const c = ['red','orange','gold','lime','cyan','hotpink','violet','white','coral','aqua','magenta'];
+    return c[Math.floor(Math.random() * c.length)];
+  },
+  // Called by Python's run(fn) — fn is a persistent proxy
+  registerLoop(proxy) {
+    if (window._pendingProxy) {
+      // Destroy previous pending proxy (shouldn't happen but be safe)
+      try { window._pendingProxy.destroy(); } catch(e) {}
+    }
+    window._pendingProxy = proxy;
+  },
+};
+
+/* ═══════ Boot Pyodide ═══════ */
+async function initPyodide() {
+  const msg = document.getElementById('load-msg');
+  try {
+    msg.textContent = 'DOWNLOADING PYTHON...';
+    pyodide = await loadPyodide();
+    msg.textContent = 'LOADING GAME API...';
+
+    // Install Python-side API
+    // CRITICAL: run() uses create_proxy so the callback survives across frames
+    pyodide.runPython(`
+import js
+import math
+import random
+from pyodide.ffi import create_proxy
+
+_g = js.window.__game
+
+def canvas(w=600, h=400):
+    _g.setCanvas(w, h)
+
+def background(color):
+    _g.background(color)
+
+def clear(color="black"):
+    _g.background(color)
+
+def circle(x, y, r, color="white"):
+    _g.circle(x, y, r, color)
+
+def rect(x, y, w, h, color="white"):
+    _g.rect(x, y, w, h, color)
+
+def line(x1, y1, x2, y2, color="white", width=2):
+    _g.line(x1, y1, x2, y2, color, width)
+
+def triangle(x1, y1, x2, y2, x3, y3, color="white"):
+    _g.triangle(x1, y1, x2, y2, x3, y3, color)
+
+def text(msg, x, y, color="white", size=20):
+    _g.text(str(msg), x, y, color, size)
+
+def emoji(ch, x, y, size=40):
+    _g.emoji(str(ch), x, y, size)
+
+def is_pressed(key):
+    return bool(_g.isPressed(str(key)))
+
+def random_color():
+    return str(_g.randomColor())
+
+def distance(x1, y1, x2, y2):
+    return ((x1-x2)**2 + (y1-y2)**2) ** 0.5
+
+def run(fn):
+    # KEY FIX: create_proxy makes the Python callable survive
+    # across multiple calls from JS requestAnimationFrame.
+    # Without this, the proxy is destroyed after the first call.
+    proxy = create_proxy(fn)
+    _g.registerLoop(proxy)
+
+# The API dict — shipped into each user-code namespace
+_API = {
+    'canvas': canvas, 'background': background, 'clear': clear,
+    'circle': circle, 'rect': rect, 'line': line, 'triangle': triangle,
+    'text': text, 'emoji': emoji,
+    'is_pressed': is_pressed, 'random_color': random_color,
+    'distance': distance, 'run': run,
+    'math': math, 'random': random,
+}
+
+def _run_user_code(source):
+    """Execute user code in a fresh namespace seeded with the game API."""
+    import builtins
+    ns = {'__builtins__': builtins}
+    ns.update(_API)
+    exec(source, ns)
+    return ns
+    `);
+
+    msg.textContent = 'READY';
+    document.querySelectorAll('.code-editor').forEach(ta => {
+      originalCode.set(ta, ta.value);
+    });
+    setTimeout(() => document.getElementById('loading').classList.add('hidden'), 250);
+  } catch (err) {
+    msg.innerHTML = 'LOAD FAILED:<br>' + err.message;
+    console.error(err);
+  }
+}
+initPyodide();
+
+
+/* ═══════ Stop active animation + destroy proxy ═══════ */
+function stopActiveAnim() {
+  if (activeAnim) {
+    cancelAnimationFrame(activeAnim.rafId);
+    try { activeAnim.proxy.destroy(); } catch(e) {}
+    if (activeAnim.cellEl) {
+      const c = activeAnim.cellEl.querySelector('canvas');
+      if (c) c.style.boxShadow = '';
+    }
+    activeAnim = null;
+  }
+}
+
+
+/* ═══════ Run a cell ═══════ */
+async function runCell(cellEl) {
+  if (!pyodide) return;
+  const btn = cellEl.querySelector('[data-action="run"]');
+  const code = cellEl.querySelector('.code-editor').value;
+  const canvas = cellEl.querySelector('canvas');
+  const overlay = cellEl.querySelector('.canvas-overlay');
+  
+  // Stop any currently running animation (possibly in another cell)
+  stopActiveAnim();
+  
+  btn.classList.add('running');
+  btn.disabled = true;
+  hideConsole(cellEl);
+  
+  // Activate this cell's canvas as the draw target
+  activeCanvas = canvas;
+  activeCtx = canvas.getContext('2d');
+  activeCtx.fillStyle = '#000';
+  activeCtx.fillRect(0, 0, canvas.width, canvas.height);
+  overlay.classList.add('hidden');
+  window._pendingProxy = null;
+  
+  try {
+    // Set the user code as a Python variable and execute it in fresh namespace
+    pyodide.globals.set('__user_src', code);
+    await pyodide.runPythonAsync(`
+import sys, io
+sys.stdout = io.StringIO()
+sys.stderr = io.StringIO()
+_run_user_code(__user_src)
+    `);
+    
+    const out = pyodide.runPython('sys.stdout.getvalue()');
+    const err = pyodide.runPython('sys.stderr.getvalue()');
+    if ((out && out.trim()) || (err && err.trim())) {
+      showConsole(cellEl, out, err);
+    }
+    
+    // If user code called run(draw), _pendingProxy is set
+    if (window._pendingProxy) {
+      startAnimation(cellEl, window._pendingProxy);
+      window._pendingProxy = null;
+      canvas.style.boxShadow = '0 0 40px rgba(200,255,60,0.25)';
+    }
+  } catch (err) {
+    overlay.classList.remove('hidden');
+    overlay.innerHTML = '<div class="glyph" style="color:#ff4a4a">✕</div>SEE CONSOLE BELOW';
+    showConsole(cellEl, '', err.message);
+    console.error(err);
+  } finally {
+    btn.classList.remove('running');
+    btn.disabled = false;
+  }
+}
+
+
+/* ═══════ Animation loop ═══════ */
+function startAnimation(cellEl, proxy) {
+  const canvas = cellEl.querySelector('canvas');
+  const ctx = canvas.getContext('2d');
+  
+  activeAnim = { cellEl, proxy, rafId: null, frame: 0 };
+  
+  function loop() {
+    if (!activeAnim || activeAnim.cellEl !== cellEl) return;
+    try {
+      // Each frame: target THIS cell's canvas
+      activeCanvas = canvas;
+      activeCtx = ctx;
+      proxy(activeAnim.frame);
+      activeAnim.frame++;
+      activeAnim.rafId = requestAnimationFrame(loop);
+    } catch (err) {
+      console.error('Animation error:', err);
+      stopActiveAnim();
+      showConsole(cellEl, '', 'Runtime error in draw(): ' + err.message);
+      const overlay = cellEl.querySelector('.canvas-overlay');
+      overlay.classList.remove('hidden');
+      overlay.innerHTML = '<div class="glyph" style="color:#ff4a4a">✕</div>SEE CONSOLE';
+    }
+  }
+  activeAnim.rafId = requestAnimationFrame(loop);
+}
+
+
+/* ═══════ Reset ═══════ */
+function resetCell(cellEl) {
+  const ta = cellEl.querySelector('.code-editor');
+  if (originalCode.has(ta)) ta.value = originalCode.get(ta);
+  if (activeAnim && activeAnim.cellEl === cellEl) stopActiveAnim();
+  const canvas = cellEl.querySelector('canvas');
+  const ctx = canvas.getContext('2d');
+  ctx.fillStyle = '#000';
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+  canvas.style.boxShadow = '';
+  const overlay = cellEl.querySelector('.canvas-overlay');
+  overlay.classList.remove('hidden');
+  overlay.innerHTML = '<div class="glyph">▶</div>CLICK RUN';
+  hideConsole(cellEl);
+}
+
+
+/* ═══════ Stop just this cell ═══════ */
+function stopCell(cellEl) {
+  if (activeAnim && activeAnim.cellEl === cellEl) stopActiveAnim();
+  const canvas = cellEl.querySelector('canvas');
+  canvas.style.boxShadow = '';
+}
+
+
+/* ═══════ Console helpers ═══════ */
+function showConsole(cellEl, out, err) {
+  let c = cellEl.querySelector('.cell-console');
+  if (!c) {
+    c = document.createElement('div');
+    c.className = 'cell-console';
+    c.innerHTML = '<pre></pre>';
+    cellEl.appendChild(c);
+  }
+  const pre = c.querySelector('pre');
+  let html = '';
+  if (out) html += '<span>' + esc(out) + '</span>';
+  if (err) html += '<span class="err">' + esc(err) + '</span>';
+  pre.innerHTML = html;
+  c.classList.add('visible');
+}
+function hideConsole(cellEl) {
+  const c = cellEl.querySelector('.cell-console');
+  if (c) c.classList.remove('visible');
+}
+
+
+/* ═══════ Wire up buttons ═══════ */
+document.addEventListener('click', (e) => {
+  const btn = e.target.closest('[data-action]');
+  if (!btn) return;
+  const cellEl = btn.closest('.cell');
+  if (!cellEl) return;
+  if (btn.dataset.action === 'run')   runCell(cellEl);
+  if (btn.dataset.action === 'reset') resetCell(cellEl);
+  if (btn.dataset.action === 'stop')  stopCell(cellEl);
+});
+
+
+/* ═══════ Focus canvas on click (keyboard games) ═══════ */
+document.querySelectorAll('canvas.game-canvas').forEach(c => {
+  c.tabIndex = 0;
+  c.style.outline = 'none';
+});
+
+
+/* ═══════ Tab → 4 spaces in code editor ═══════ */
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Tab' && e.target.classList.contains('code-editor')) {
+    e.preventDefault();
+    const ta = e.target;
+    const s = ta.selectionStart, en = ta.selectionEnd;
+    ta.value = ta.value.substring(0, s) + '    ' + ta.value.substring(en);
+    ta.selectionStart = ta.selectionEnd = s + 4;
+  }
+});
+
+
+function esc(s) {
+  return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
+</script>
+</body>
+</html>
